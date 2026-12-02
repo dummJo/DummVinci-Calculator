@@ -896,7 +896,7 @@ export default function PanelLayoutPage() {
               style={{
                 background: "var(--bg)", border: "1px solid var(--border)",
                 color: "var(--fg)", padding: "8px 12px", borderRadius: 6,
-                fontFamily: "var(--font-mono)", fontSize: 13, outline: "none", cursor: "pointer"
+                fontFamily: "var(--font-mono)", fontSize: 13, cursor: "pointer"
               }}
             >
               {ENCLOSURES.map((e) => (
@@ -990,13 +990,13 @@ export default function PanelLayoutPage() {
               placeholder="Project Name"
               value={projectName}
               onChange={(e) => setProjectName(e.target.value)}
-              style={{ background: "rgba(0,0,0,0.2)", border: "1px solid var(--border)", color: "var(--fg)", fontSize: 11, padding: "4px 8px", borderRadius: 4, outline: "none" }}
+              style={{ background: "rgba(0,0,0,0.2)", border: "1px solid var(--border)", color: "var(--fg)", fontSize: 11, padding: "4px 8px", borderRadius: 4 }}
             />
             <input 
               placeholder="Customer Name"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
-              style={{ background: "rgba(0,0,0,0.2)", border: "1px solid var(--border)", color: "var(--fg)", fontSize: 11, padding: "4px 8px", borderRadius: 4, outline: "none" }}
+              style={{ background: "rgba(0,0,0,0.2)", border: "1px solid var(--border)", color: "var(--fg)", fontSize: 11, padding: "4px 8px", borderRadius: 4 }}
             />
           </div>
 
@@ -1055,7 +1055,7 @@ export default function PanelLayoutPage() {
                   style={{
                     width: "100%", background: "var(--bg)", border: "1px solid var(--border)",
                     color: "var(--fg)", padding: "8px 10px 8px 30px", borderRadius: 6,
-                    fontFamily: "var(--font-mono)", fontSize: 12, outline: "none",
+                    fontFamily: "var(--font-mono)", fontSize: 12,
                     boxSizing: "border-box"
                   }}
                 />
@@ -1152,7 +1152,7 @@ export default function PanelLayoutPage() {
                             style={{
                               background: "rgba(0,0,0,0.2)", border: "1px solid var(--border)",
                               color: "var(--fg)", padding: "8px", borderRadius: 4, fontFamily: "var(--font-mono)",
-                              fontSize: 14, width: "100%", outline: "none"
+                              fontSize: 14, width: "100%"
                             }}
                           />
                         </div>
@@ -1168,7 +1168,7 @@ export default function PanelLayoutPage() {
                                 const val = parseInt(e.target.value) || 10;
                                 setItems(prev => prev.map(i => i.id === selItem.id ? { ...i, w: val } : i));
                               }}
-                              style={{ background: "rgba(0,0,0,0.2)", border: "1px solid var(--border)", color: "var(--fg)", padding: "8px", borderRadius: 4, width: "100%", outline: "none" }}
+                              style={{ background: "rgba(0,0,0,0.2)", border: "1px solid var(--border)", color: "var(--fg)", padding: "8px", borderRadius: 4, width: "100%" }}
                             />
                           </div>
                           <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1 }}>
@@ -1179,7 +1179,7 @@ export default function PanelLayoutPage() {
                                 const val = parseInt(e.target.value) || 10;
                                 setItems(prev => prev.map(i => i.id === selItem.id ? { ...i, h: val } : i));
                               }}
-                              style={{ background: "rgba(0,0,0,0.2)", border: "1px solid var(--border)", color: "var(--fg)", padding: "8px", borderRadius: 4, width: "100%", outline: "none" }}
+                              style={{ background: "rgba(0,0,0,0.2)", border: "1px solid var(--border)", color: "var(--fg)", padding: "8px", borderRadius: 4, width: "100%" }}
                             />
                           </div>
                         </div>
@@ -1904,7 +1904,7 @@ export default function PanelLayoutPage() {
                            placeholder="FILTER PARTS..."
                            value={searchQuery}
                            onChange={e => setSearchQuery(e.target.value)}
-                           style={{ width: "100%", background: "#000", border: "1px solid #444", borderRadius: 2, color: "var(--accent)", padding: "8px 12px", fontSize: 10, outline: "none", fontFamily: "var(--font-mono)", fontWeight: 700 }}
+                           style={{ width: "100%", background: "#000", border: "1px solid #444", borderRadius: 2, color: "var(--accent)", padding: "8px 12px", fontSize: 10, fontFamily: "var(--font-mono)", fontWeight: 700 }}
                          />
                          <div style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", fontSize: 8, color: "#444" }}>[CTRL+F]</div>
                        </div>

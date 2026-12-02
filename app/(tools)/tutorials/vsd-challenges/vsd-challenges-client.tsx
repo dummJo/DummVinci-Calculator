@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import CalcShell from "@/components/calc/CalcShell";
 import { useLang } from "@/lib/i18n";
@@ -764,6 +764,55 @@ function ChallengeDetail({
 // ─── Main page ────────────────────────────────────────────────────────────────
 type Phase = "intro" | "select" | "challenges";
 
+const COMPLETED_STORAGE_KEY = "ptts-challenge-completed";
+const EMPTY_COMPLETED_IDS: string[] = [];
+const completedListeners = new Set<() => void>();
+let cachedCompletedRaw: string | null = null;
+let cachedCompletedIds: string[] = EMPTY_COMPLETED_IDS;
+
+function getCompletedSnapshot(): string[] {
+  try {
+    const raw = localStorage.getItem(COMPLETED_STORAGE_KEY);
+    if (raw === cachedCompletedRaw) return cachedCompletedIds;
+    cachedCompletedRaw = raw;
+    if (!raw) {
+      cachedCompletedIds = EMPTY_COMPLETED_IDS;
+      return cachedCompletedIds;
+    }
+    const parsed = JSON.parse(raw);
+    cachedCompletedIds = Array.isArray(parsed) ? parsed : EMPTY_COMPLETED_IDS;
+  } catch {
+    cachedCompletedIds = EMPTY_COMPLETED_IDS;
+  }
+  return cachedCompletedIds;
+}
+
+function getCompletedServerSnapshot(): string[] {
+  return EMPTY_COMPLETED_IDS;
+}
+
+function subscribeCompleted(onStoreChange: () => void): () => void {
+  completedListeners.add(onStoreChange);
+  const handleStorage = (e: StorageEvent) => {
+    if (e.key === COMPLETED_STORAGE_KEY) onStoreChange();
+  };
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    completedListeners.delete(onStoreChange);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
+function writeCompletedIds(next: string[]) {
+  const raw = JSON.stringify(next);
+  cachedCompletedRaw = raw;
+  cachedCompletedIds = next;
+  try {
+    localStorage.setItem(COMPLETED_STORAGE_KEY, raw);
+  } catch {}
+  completedListeners.forEach(listener => listener());
+}
+
 export default function VsdChallengesPage() {
   const { lang } = useLang();
   const [phase, setPhase] = useState<Phase>("intro");
@@ -773,17 +822,16 @@ export default function VsdChallengesPage() {
   const [dragStartX, setDragStartX] = useState<number | null>(null);
   const [dragOffset, setDragOffset] = useState(0);
   const [selectedChallenge, setSelectedChallenge] = useState<VsdChallenge | null>(null);
-  const [completedIds, setCompletedIds] = useState<string[]>([]);
+  const completedIds = useSyncExternalStore(
+    subscribeCompleted,
+    getCompletedSnapshot,
+    getCompletedServerSnapshot,
+  );
   const detailRef = useRef<HTMLDivElement>(null);
 
   const quotes = lang === "id" ? QUOTES_ID : QUOTES_EN;
   const domainKey = activeDomain === 0 ? "ACQ580" : "ACS880";
   const domainChallenges = useMemo(() => challengesByDrive(domainKey), [domainKey]);
-
-  useEffect(() => {
-    const stored = localStorage.getItem("ptts-challenge-completed");
-    if (stored) { try { setCompletedIds(JSON.parse(stored)); } catch {} }
-  }, []);
 
   // Rotate quotes
   useEffect(() => {
@@ -796,11 +844,9 @@ export default function VsdChallengesPage() {
   }, [phase, quotes.length]);
 
   const handleComplete = useCallback((id: string) => {
-    setCompletedIds(prev => {
-      const next = prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id];
-      localStorage.setItem("ptts-challenge-completed", JSON.stringify(next));
-      return next;
-    });
+    const prev = getCompletedSnapshot();
+    const next = prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id];
+    writeCompletedIds(next);
   }, []);
 
   const switchDomain = useCallback((idx: 0 | 1) => {

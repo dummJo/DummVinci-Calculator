@@ -189,7 +189,7 @@ function Field({ label, unit, value, onChange, placeholder, type = "number" }: {
         style={{
           width: "100%", boxSizing: "border-box",
           background: T.bg, border: `1px solid ${T.line}`, borderRadius: 6,
-          color: T.text, fontFamily: T.mono, fontSize: 16, padding: "12px 12px", outline: "none",
+          color: T.text, fontFamily: T.mono, fontSize: 16, padding: "12px 12px",
         }}
         onFocus={(e) => (e.target.style.borderColor = T.amber)}
         onBlur={(e) => (e.target.style.borderColor = T.line)}

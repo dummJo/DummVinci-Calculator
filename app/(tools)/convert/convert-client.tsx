@@ -321,7 +321,7 @@ export default function ConvertPage() {
               type="number" value={input} onChange={e => setInput(e.target.value)}
               style={{
                 width: "100%", background: "rgba(0,0,0,0.2)", border: "1px solid var(--glass-border)", borderRadius: 12,
-                color: "var(--fg)", padding: "16px 20px", fontSize: 32, fontWeight: 700, fontFamily: "var(--font-display)", outline: "none"
+                color: "var(--fg)", padding: "16px 20px", fontSize: 32, fontWeight: 700, fontFamily: "var(--font-display)"
               }}
             />
           </div>

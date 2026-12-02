@@ -1,5 +1,6 @@
 "use client";
 import { useState, useCallback } from "react";
+import Image from "next/image";
 
 // ── Token System ──────────────────────────────────────────────────────────────
 const T = {
@@ -99,7 +100,7 @@ function FormView({ d, set, setT, onGenerate, onUploadLogo, onReset }: FormViewP
       <style>{`
         * { box-sizing: border-box; }
         ::placeholder { color: ${T.mutedSoft}; opacity: 1; }
-        input:focus, textarea:focus { outline: none; }
+        input:focus-visible, textarea:focus-visible { outline: 2px solid ${T.accent}; outline-offset: 2px; }
         textarea { resize: vertical; }
         .wo-inp:hover  { border-color: rgba(${T.accentR},.35) !important; }
         .wo-inp:focus  { border-color: ${T.accent} !important; background: rgba(${T.accentR},.06) !important; }
@@ -401,7 +402,7 @@ function PreviewView({ d, logo, onBack, onUploadLogo }: PreviewViewProps) {
           <div style={{ textAlign:"right" }}>
             <div style={{ width:84, height:84, marginLeft:"auto" }}>
               {logo
-                ? <img src={logo} alt="Logo" style={{ width:84, height:84, objectFit:"contain" }}/>
+                ? <Image src={logo} alt="Logo" width={84} height={84} unoptimized style={{ width:84, height:84, objectFit:"contain" }}/>
                 : <PttsLogoSVG/>
               }
             </div>
@@ -646,7 +647,6 @@ const inputS = (o: React.CSSProperties = {}): React.CSSProperties => ({
 
 const taskInp = (): React.CSSProperties => ({
   border: "none",
-  outline: "none",
   background: "transparent",
   width: "100%",
   fontSize: 12,
