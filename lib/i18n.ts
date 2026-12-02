@@ -187,6 +187,14 @@ export const T = {
           title: "Selectivity Study",
           desc: "IEC 60947-2 upstream-downstream discrimination. In-ratio rule + electronic trip + manufacturer matrix consult.",
         },
+        capacitorKvar: {
+          title: "Capacitor kVAR",
+          desc: "IEC 60831 capacitor kVAR sizing — deviation check, log, and XLS/PDF export.",
+        },
+        workOrder: {
+          title: "Work Order",
+          desc: "Structured field-service work order form with print preview and sign-offs.",
+        },
       },
     },
     kwamp: {
@@ -808,6 +816,14 @@ export const T = {
         selectivity: {
           title: "Studi Selektivitas",
           desc: "IEC 60947-2 — diskriminasi breaker upstream-downstream. Aturan rasio In + electronic trip + matrix manufaktur.",
+        },
+        capacitorKvar: {
+          title: "Kapasitor kVAR",
+          desc: "IEC 60831 — hitung kVAR kapasitor, cek deviasi, log ukur, ekspor XLS/PDF.",
+        },
+        workOrder: {
+          title: "Work Order",
+          desc: "Formulir work order lapangan terstruktur dengan pratinjau cetak & tanda tangan.",
         },
       },
     },
