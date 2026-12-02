@@ -104,15 +104,17 @@ export default function BottomTabBar() {
     return () => window.removeEventListener("click", handleClose);
   }, [showMore]);
 
-  // Esc to close changelog modal — keyboard-accessible dismiss.
+  // Esc to close changelog modal or More overlay — keyboard-accessible dismiss.
   useEffect(() => {
-    if (!showChangelog) return;
+    if (!showChangelog && !showMore) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowChangelog(false);
+      if (e.key !== "Escape") return;
+      if (showChangelog) closeChangelog();
+      else if (showMore) setShowMore(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [showChangelog]);
+  }, [showChangelog, showMore]);
 
   // Auto-hide on scroll-down, reveal on scroll-up. Tuned for 120 Hz devices:
   //   • rAF-coalesced reads, scroll listener is passive
@@ -342,23 +344,16 @@ export default function BottomTabBar() {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          padding: 5px 12px 5px 8px;
+          padding: 4px 10px;
           background: rgba(var(--accent-rgb), 0.10);
           color: var(--accent);
           border: 1px solid rgba(var(--accent-rgb), 0.22);
-          border-radius: 999px;
+          border-radius: 8px;
           font-family: var(--font-mono);
           font-size: 10px;
           font-weight: 700;
           letter-spacing: 0.14em;
           text-transform: uppercase;
-        }
-        .version-tag::before {
-          content: '';
-          width: 6px; height: 6px;
-          border-radius: 50%;
-          background: var(--accent);
-          box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.7);
         }
         .cl-section-label {
           display: flex;
@@ -394,11 +389,10 @@ export default function BottomTabBar() {
           transform: translateY(-1px);
         }
         .cl-feature-dot {
-          width: 8px; height: 8px;
+          width: 6px; height: 6px;
           border-radius: 50%;
           background: var(--accent);
           margin-top: 7px;
-          box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18);
           flex-shrink: 0;
         }
         .cl-feature-title {
@@ -435,7 +429,7 @@ export default function BottomTabBar() {
           width: 100%;
           margin-top: 24px;
           padding: 15px 24px;
-          border-radius: 999px;
+          border-radius: 12px;
           border: none;
           cursor: pointer;
           font-family: var(--font-display);
@@ -444,12 +438,11 @@ export default function BottomTabBar() {
           letter-spacing: 0.06em;
           text-transform: uppercase;
           color: var(--popout-bg);
-          background: linear-gradient(135deg, var(--accent), var(--popout-muted));
-          box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-          transition: transform 0.12s ease, box-shadow 0.18s ease;
+          background: var(--accent);
+          transition: transform 0.12s ease, opacity 0.16s ease;
         }
         .cl-cta-pill:hover {
-          box-shadow: 0 10px 28px rgba(var(--accent-rgb), 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+          opacity: 0.92;
         }
         .cl-cta-pill:active {
           transform: scale(0.98);
@@ -593,6 +586,8 @@ export default function BottomTabBar() {
       {/* MORE OVERLAY */}
       <div 
         className="more-overlay"
+        aria-hidden={!showMore}
+        inert={!showMore}
         onClick={e => e.stopPropagation()}
         style={{ 
           opacity: showMore ? 1 : 0,
@@ -611,7 +606,7 @@ export default function BottomTabBar() {
           {UTILITY_TABS.map(tab => {
             const active = path.startsWith(tab.href);
             return (
-              <Link key={tab.href} href={tab.href} className={clsx("more-item", active && "tab-active")} onClick={() => setShowMore(false)}
+              <Link key={tab.href} href={tab.href} aria-current={active ? "page" : undefined} className={clsx("more-item", active && "tab-active")} onClick={() => setShowMore(false)}
                 style={{ 
                   display: "flex", 
                   flexDirection: "column", 
@@ -635,6 +630,7 @@ export default function BottomTabBar() {
         
         {/* CHANGELOG TRIGGER BANNER */}
         <button 
+          type="button"
           onClick={() => { setShowChangelog(true); setShowMore(false); }}
           style={{ 
             gridColumn: "span 3",
@@ -686,7 +682,7 @@ export default function BottomTabBar() {
           {MAIN_TABS.map((tab) => {
             const active = tab.href === "/" ? path === "/" : path.startsWith(tab.href);
             return (
-              <Link key={tab.href} href={tab.href} className={clsx("tab-item", active && "tab-active")} onClick={() => setShowMore(false)}>
+              <Link key={tab.href} href={tab.href} aria-current={active ? "page" : undefined} className={clsx("tab-item", active && "tab-active")} onClick={() => setShowMore(false)}>
                 <tab.Icon size={24} strokeWidth={2.4} className={active ? "active-icon" : "inactive-icon"} />
                 <span className="tab-label">{getNavLabel(tab.key, t)}</span>
               </Link>

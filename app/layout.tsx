@@ -105,7 +105,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body style={{ position: "relative" }}>
         <script
           type="application/ld+json"
-          // eslint-disable-next-line react/no-danger -- static, escaped JSON-LD
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
         <Script
@@ -142,6 +141,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 
         <CursorGlow />
         <DaVinciAscii />
+        <a href="#app-root" className="skip-link">Skip to content</a>
         <TopBar />
         <div id="app-root" style={{
           paddingBottom: "calc(96px + env(safe-area-inset-bottom, 0px))",

@@ -124,16 +124,6 @@ export default function FeedbackButton() {
   return (
     <>
       <style>{`
-        /* Slow, subtle breathing glow — invites without a popup */
-        @keyframes fb-breathe {
-          0%, 100% { box-shadow: var(--fb-base-shadow), 0 0 0 0  rgba(var(--accent-rgb), 0); }
-          50%      { box-shadow: var(--fb-base-shadow), 0 0 0 7px rgba(var(--accent-rgb), 0.12); }
-        }
-        /* Gentle notification dot pulse */
-        @keyframes fb-dot {
-          0%, 100% { transform: scale(1);    opacity: 0.85; }
-          50%      { transform: scale(1.18); opacity: 0.55; }
-        }
         /* Bottom sheet slides up — smooth, no overshoot */
         @keyframes fb-sheet-in {
           from { transform: translateY(100%); opacity: 0.4; }
@@ -154,7 +144,7 @@ export default function FeedbackButton() {
           to   { opacity: 0; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .fb-fab, .fb-dot, .fb-sheet, .fb-backdrop { animation: none !important; }
+          .fb-fab, .fb-sheet, .fb-backdrop { animation: none !important; transition: none !important; }
         }
       `}</style>
 
@@ -184,37 +174,14 @@ export default function FeedbackButton() {
           alignItems: "center",
           justifyContent: "center",
           cursor: "pointer",
-          ["--fb-base-shadow" as string]:
-            "0 8px 20px rgba(0,0,0,0.18), 0 0 0 4px rgba(var(--accent-rgb), 0.05)",
-          boxShadow:
-            "0 8px 20px rgba(0,0,0,0.18), 0 0 0 4px rgba(var(--accent-rgb), 0.05)",
-          // Slow breathing glow at rest; stops while the form is open.
-          animation: open ? "none" : "fb-breathe 3.6s ease-in-out infinite",
-          transition: "background 0.25s ease, color 0.25s ease, transform 0.2s ease",
-          transform: hovered && !open ? "scale(1.08)" : "scale(1)",
+          boxShadow: "0 6px 18px rgba(0,0,0,0.18)",
+          transition: "background 0.2s ease, color 0.2s ease, transform 0.2s ease",
+          transform: hovered && !open ? "scale(1.06)" : "scale(1)",
         }}
       >
         {open
-          ? <X size={18} strokeWidth={2.4} />
-          : <MessageCircle size={18} strokeWidth={2.4} />}
-
-        {/* Subtle notification dot */}
-        {!open && (
-          <span
-            className="fb-dot"
-            style={{
-              position: "absolute",
-              top: 3,
-              right: 3,
-              width: 8,
-              height: 8,
-              borderRadius: "50%",
-              background: "var(--accent)",
-              border: "1.5px solid var(--bg)",
-              animation: "fb-dot 2.6s ease-in-out infinite",
-            }}
-          />
-        )}
+          ? <X size={18} strokeWidth={2.4} aria-hidden="true" />
+          : <MessageCircle size={18} strokeWidth={2.4} aria-hidden="true" />}
       </button>
 
       {/* Form — bottom sheet sliding up from below */}
@@ -299,8 +266,8 @@ export default function FeedbackButton() {
                   background: "rgba(var(--accent-rgb), 0.06)",
                   border: "1px solid var(--popout-border)",
                   color: "var(--popout-muted)",
-                  width: 28,
-                  height: 28,
+                  width: 36,
+                  height: 36,
                   borderRadius: "50%",
                   display: "inline-flex",
                   alignItems: "center",
@@ -354,6 +321,7 @@ export default function FeedbackButton() {
 
             <input
               type="text"
+              aria-label="Your name (optional)"
               placeholder="Your name (optional)"
               value={name}
               onChange={e => setName(e.target.value)}
@@ -361,6 +329,7 @@ export default function FeedbackButton() {
             />
 
             <textarea
+              aria-label={`Describe the ${TYPE_META[type].label.toLowerCase()}`}
               placeholder={`Describe the ${TYPE_META[type].label.toLowerCase()}…`}
               value={message}
               onChange={e => setMessage(e.target.value)}
@@ -448,6 +417,5 @@ const inputStyle: React.CSSProperties = {
   color: "var(--popout-fg)",
   fontFamily: "var(--font-mono)",
   fontSize: 13,
-  outline: "none",
   boxSizing: "border-box",
 };

@@ -132,7 +132,6 @@ const signInput: React.CSSProperties = {
   color: "var(--popout-fg)",
   fontFamily: "var(--font-mono)",
   fontSize: 11,
-  outline: "none",
   maxWidth: 120,
 };
 

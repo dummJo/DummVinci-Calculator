@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 
 interface Option { value: string; label: string }
@@ -14,11 +14,13 @@ interface Props {
 
 export default function FieldSelect({ label, value, onChange, options, hint, required }: Props) {
   const [focused, setFocused] = useState(false);
+  const selectId = useId();
+  const hintId = useId();
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-        <label style={{
+        <label htmlFor={selectId} style={{
           fontFamily: "var(--font-mono)",
           fontSize: "var(--fs-xs)",
           color: "var(--fg-soft)",
@@ -33,6 +35,8 @@ export default function FieldSelect({ label, value, onChange, options, hint, req
 
       <div style={{ position: "relative" }}>
         <select
+          id={selectId}
+          aria-describedby={hint ? hintId : undefined}
           value={value}
           onChange={e => onChange(e.target.value)}
           onFocus={() => setFocused(true)}
@@ -47,14 +51,13 @@ export default function FieldSelect({ label, value, onChange, options, hint, req
             fontSize: "var(--fs-sm)",
             padding: "12px 40px 12px 16px",
             width: "100%",
-            outline: "none",
             cursor: "pointer",
-            transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
+            transition: "border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
             boxShadow: focused ? "0 0 0 4px rgba(var(--accent-rgb), 0.12)" : "none",
           } as React.CSSProperties}
         >
           {options.map(o => (
-            <option key={o.value} value={o.value} style={{ background: "#0d1016", color: "#fff" }}>{o.label}</option>
+            <option key={o.value} value={o.value} style={{ background: "var(--popout-bg)", color: "var(--popout-fg)" }}>{o.label}</option>
           ))}
         </select>
         
@@ -72,7 +75,7 @@ export default function FieldSelect({ label, value, onChange, options, hint, req
       </div>
 
       {hint && (
-        <div style={{ 
+        <div id={hintId} style={{ 
           fontFamily: "var(--font-mono)", 
           fontSize: 10, 
           color: "var(--muted-soft)", 

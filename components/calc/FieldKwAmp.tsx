@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useId, useState, useEffect } from "react";
 import { useLang } from "@/lib/i18n";
 
 const SQRT3 = 1.7320508;
@@ -46,6 +46,8 @@ export default function FieldKwAmp({
   const [aStr, setAStr]   = useState(initAmps > 0 ? initAmps.toFixed(1) : "");
   const [kwStr, setKwStr] = useState(initKw   > 0 ? initKw.toFixed(2)  : "");
   const [focused, setFocused] = useState(false);
+  const inputId = useId();
+  const hintId = useId();
 
   // Re-derive secondary value when voltage / phase / pf changes
   useEffect(() => {
@@ -90,7 +92,7 @@ export default function FieldKwAmp({
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       {/* Label row + pill toggle */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <label style={{
+        <label htmlFor={inputId} style={{
           fontFamily: "var(--font-mono)",
           fontSize: "var(--fs-xs)",
           color: "var(--fg-soft)",
@@ -116,6 +118,7 @@ export default function FieldKwAmp({
             <button
               key={m}
               type="button"
+              aria-pressed={mode === m}
               onClick={() => setMode(m)}
               style={{
                 padding: "2px 9px",
@@ -141,6 +144,8 @@ export default function FieldKwAmp({
 
       {/* Input */}
       <input
+        id={inputId}
+        aria-describedby={hint ? hintId : undefined}
         type="number"
         inputMode="decimal"
         value={mode === "a" ? aStr : kwStr}
@@ -158,7 +163,6 @@ export default function FieldKwAmp({
           fontSize: "var(--fs-md)",
           padding: "10px 14px",
           width: "100%",
-          outline: "none",
           WebkitAppearance: "none",
           MozAppearance: "textfield",
           transition: "box-shadow 0.14s ease",
@@ -183,7 +187,7 @@ export default function FieldKwAmp({
       )}
 
       {hint && (
-        <div style={{
+        <div id={hintId} style={{
           fontFamily: "var(--font-mono)",
           fontSize: 10,
           color: "var(--muted-soft)",
