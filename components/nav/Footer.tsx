@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Clock } from "lucide-react";
 
 import { getRandomQuote, type Quote } from "@/lib/quotes";
 import { useLang } from "@/lib/i18n";
@@ -87,7 +88,9 @@ function TerminalWidget() {
                 <span>·</span>
               </>
             )}
-            <span suppressHydrationWarning>⏱ {time}</span>
+            <span suppressHydrationWarning style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <Clock size={11} aria-hidden="true" /> {time}
+            </span>
           </div>
         </>
       ) : (
@@ -97,7 +100,9 @@ function TerminalWidget() {
             {loading ? "LOAD..." : "OFFLINE / BLOCKED"}
           </span>
           <span>·</span>
-          <span>⏱ {time}</span>
+          <span suppressHydrationWarning style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+            <Clock size={11} aria-hidden="true" /> {time}
+          </span>
         </div>
       )}
     </div>
@@ -142,14 +147,12 @@ export default function Footer() {
       marginTop: 64,
       textAlign: "center",
       paddingBottom: 40,
-      opacity: quote ? 1 : 0,
-      transition: "opacity 1s ease",
     }}>
       <div style={{ 
         fontFamily: "var(--font-mono)",
         fontSize: 9,
         color: "var(--accent)", 
-        opacity: 0.8,
+        opacity: 0.85,
         letterSpacing: "0.15em",
         textTransform: "uppercase",
         marginBottom: 12
@@ -162,7 +165,10 @@ export default function Footer() {
         margin: "0 auto",
         display: "flex",
         flexDirection: "column",
-        gap: 2
+        gap: 2,
+        minHeight: 36,
+        opacity: quote ? 1 : 0,
+        transition: "opacity 0.4s ease",
       }}>
         <div style={{
           fontFamily: "var(--font-body)",

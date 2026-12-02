@@ -177,8 +177,8 @@
   /* Soft warm text */
   --muted: #908e86;
   /* Warm muted gray */
-  --muted-soft: #555452;
-  /* Deeper muted */
+  --muted-soft: #8A8880;
+  /* ≥4.5:1 on #141413 (5.19:1) and #1f1f1e (4.65:1) for WCAG AA */
   --accent: #d97757;
   /* Anthropic Orange */
   --accent-hi: #e68b6d;
@@ -337,19 +337,48 @@ body {
   }
 }
 
-/* ─── Focus ring ─── */
+/* ─── Focus ring & interactive affordances ─── */
 :focus-visible {
-  outline: 1px solid var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-input,
-select,
-textarea {
-  background-image:
-    radial-gradient(circle at 1px 1px, var(--glass-border) 1px, transparent 0) !important;
-  background-size: 16px 16px !important;
-  background-position: center !important;
+button:not(:disabled),
+summary,
+select:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled,
+textarea:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 300;
+  padding: 10px 16px;
+  border-radius: var(--r-md);
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: top var(--dur-fast) var(--ease);
+}
+
+.skip-link:focus-visible {
+  top: 12px;
+  color: var(--bg);
 }
 
 /* ─── Links ─── */
@@ -530,15 +559,12 @@ a:hover {
   border: 1px solid var(--glass-border);
   border-radius: var(--r-lg);
   background: var(--glass-bg);
-  background-image:
-    radial-gradient(circle at 1px 1px, var(--glass-border) 1px, transparent 0);
-  background-size: 24px 24px;
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
   overflow: hidden;
   position: relative;
-  transition: all 0.2s var(--ease);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
 .vinci-card-row {
@@ -564,12 +590,9 @@ a:hover {
   border: 1px solid var(--glass-border);
   border-radius: var(--r-lg);
   background: var(--glass-bg);
-  background-image:
-    radial-gradient(circle at 1px 1px, var(--glass-border) 0.6px, transparent 0);
-  background-size: 20px 20px;
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), inset 0 1px 0 var(--glass-hi);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), inset 0 1px 0 var(--glass-hi);
   overflow: hidden;
   transition: transform var(--dur-med) var(--ease),
     box-shadow var(--dur-med) var(--ease),

@@ -14,7 +14,8 @@ export default function ThemeToggle() {
 
   useEffect(() => {
     const saved = localStorage.getItem("theme") as "dark" | "light" | null;
-    const initial = saved || "light";
+    const osDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+    const initial = saved || (osDark ? "dark" : "light");
     document.documentElement.setAttribute("data-theme", initial);
     const timeoutId = setTimeout(() => {
       setTheme(initial);
@@ -101,7 +102,7 @@ export default function ThemeToggle() {
     });
   }, [theme, mounted]);
 
-  if (!mounted) return <div style={{ width: 40, height: 40 }} />;
+  if (!mounted) return <div style={{ width: 44, height: 44 }} />;
 
   return (
     <>
@@ -122,6 +123,7 @@ export default function ThemeToggle() {
       `}</style>
       <button
         ref={btnRef}
+        type="button"
         onClick={toggle}
         className={burst ? "theme-btn-burst" : ""}
         aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
@@ -129,8 +131,8 @@ export default function ThemeToggle() {
           background:     "none",
           border:         "1px solid var(--border)",
           borderRadius:   "50%",
-          width:          40,
-          height:         40,
+          width:          44,
+          height:         44,
           display:        "flex",
           alignItems:     "center",
           justifyContent: "center",
@@ -148,7 +150,7 @@ export default function ThemeToggle() {
           e.currentTarget.style.boxShadow   = "none";
         }}
       >
-        {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+        {theme === "dark" ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
       </button>
     </>
   );

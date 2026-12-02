@@ -9,33 +9,41 @@ function LangToggle() {
   const { lang, setLang } = useLang();
 
   return (
-    <div style={{
-      display: "flex",
-      background: "var(--glass-bg)",
-      border: "1px solid var(--glass-border)",
-      borderRadius: "var(--r-pill)",
-      padding: 2,
-      gap: 1,
-      flexShrink: 0,
-    }}>
+    <div
+      role="group"
+      aria-label="Language"
+      style={{
+        display: "flex",
+        background: "var(--glass-bg)",
+        border: "1px solid var(--glass-border)",
+        borderRadius: "var(--r-pill)",
+        padding: 2,
+        gap: 2,
+        flexShrink: 0,
+      }}
+    >
       {(["en", "id"] as Lang[]).map(l => (
         <button
           key={l}
+          type="button"
+          aria-pressed={lang === l}
           onClick={() => setLang(l)}
           style={{
-            padding: "3px 9px",
+            minWidth: 34,
+            minHeight: 34,
+            padding: "4px 10px",
             borderRadius: "var(--r-pill)",
             fontFamily: "var(--font-mono)",
-            fontSize: 9,
-            letterSpacing: "0.12em",
+            fontSize: 10,
+            letterSpacing: "0.1em",
             textTransform: "uppercase",
             border: "none",
             cursor: "pointer",
             background: lang === l ? "var(--accent)" : "transparent",
             color: lang === l ? "var(--bg-deep, #090807)" : "var(--muted)",
-            fontWeight: lang === l ? 700 : 400,
+            fontWeight: lang === l ? 700 : 500,
             transition: "background 0.16s ease, color 0.16s ease",
-            lineHeight: "18px",
+            lineHeight: 1,
           }}
         >
           {l === "en" ? "EN" : "ID"}

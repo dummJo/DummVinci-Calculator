@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 interface Props {
   label: string;
@@ -15,10 +15,12 @@ interface Props {
 
 export default function FieldNumber({ label, unit, value, onChange, min, max, step, hint, required }: Props) {
   const [focused, setFocused] = useState(false);
+  const inputId = useId();
+  const hintId = useId();
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <label style={{
+      <label htmlFor={inputId} style={{
         fontFamily: "var(--font-mono)",
         fontSize: "var(--fs-xs)",
         color: "var(--fg-soft)",
@@ -44,6 +46,8 @@ export default function FieldNumber({ label, unit, value, onChange, min, max, st
         {required && <span style={{ color: "var(--accent)", marginLeft: 2 }}>*</span>}
       </label>
       <input
+        id={inputId}
+        aria-describedby={hint ? hintId : undefined}
         type="number"
         inputMode="decimal"
         value={value}
@@ -62,7 +66,6 @@ export default function FieldNumber({ label, unit, value, onChange, min, max, st
           fontSize: "var(--fs-md)",
           padding: "10px 14px",
           width: "100%",
-          outline: "none",
           WebkitAppearance: "none",
           MozAppearance: "textfield",
           transition: "box-shadow 0.14s ease",
@@ -72,7 +75,7 @@ export default function FieldNumber({ label, unit, value, onChange, min, max, st
         } as React.CSSProperties}
       />
       {hint && (
-        <div style={{
+        <div id={hintId} style={{
           fontFamily: "var(--font-mono)",
           fontSize: 10,
           color: "var(--muted-soft)",
