@@ -5,13 +5,25 @@ import { useLang } from "@/lib/i18n";
 import Footer from "@/components/nav/Footer";
 import { getRandomQuote, type Quote } from "@/lib/quotes";
 import PraxisModal from "@/components/PraxisModal";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
+
+function subscribeReducedMotion(onChange: () => void) {
+  const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mql.addEventListener("change", onChange);
+  return () => mql.removeEventListener("change", onChange);
+}
+function getReducedMotionSnapshot() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function getReducedMotionServerSnapshot() {
+  return false;
+}
 
 // ── Philosophical rotating taglines ──────────────────────────────────────────
 const HERO_LINES: Record<"en" | "id", string[]> = {
   en: [
     "Where engineering knowledge becomes specification",
-    "Precision is not a feature — it is the standard",
+    "Precision is not a feature. It is the standard.",
     "From first principles to final installation",
     "Every watt accounted. Every ampere justified.",
     "A language of precision for those who build",
@@ -21,7 +33,7 @@ const HERO_LINES: Record<"en" | "id", string[]> = {
   ],
   id: [
     "Di mana pengetahuan rekayasa menjadi spesifikasi",
-    "Presisi bukan fitur — ini adalah standar",
+    "Presisi bukan fitur. Ini adalah standar.",
     "Dari prinsip dasar hingga instalasi akhir",
     "Setiap watt diperhitungkan. Setiap ampere dijustifikasi.",
     "Bahasa presisi untuk mereka yang membangun",
@@ -35,7 +47,7 @@ const HERO_LINES: Record<"en" | "id", string[]> = {
 import {
   LayoutGrid, ChevronRight,
   ShieldPlus, Repeat, MonitorPlay, LineChart, Activity,
-  Bolt, Box, GitFork
+  Bolt, Box, GitFork, Cpu, ClipboardList
 } from "lucide-react";
 
 const SPEC_STRIP = [
@@ -176,6 +188,8 @@ function getCalcMeta(key: string, localeHome: HomeLocale) {
     case "transformer": return localeHome.calcs.transformer;
     case "selectivity": return localeHome.calcs.selectivity;
     case "abbDriveCare": return localeHome.calcs.abbDriveCare;
+    case "capacitorKvar": return localeHome.calcs.capacitorKvar;
+    case "workOrder": return localeHome.calcs.workOrder;
     default: return undefined;
   }
 }
@@ -187,6 +201,11 @@ export default function HomePage() {
 
   // Rotating philosophical subtitle
   const lines = HERO_LINES[lang as "en" | "id"] ?? HERO_LINES.en;
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot,
+  );
   const [lineIdx, setLineIdx]     = useState(0);
   const [lineFade, setLineFade]   = useState(false);
   const lineTimer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -202,15 +221,20 @@ export default function HomePage() {
   }
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
+    let fadeTimer: ReturnType<typeof setTimeout> | null = null;
     lineTimer.current = setInterval(() => {
       setLineFade(true);
-      setTimeout(() => {
+      fadeTimer = setTimeout(() => {
         setLineIdx((i: number) => (i + 1) % lines.length);
         setLineFade(false);
       }, 520);
     }, 6500);
-    return () => clearInterval(lineTimer.current!);
-  }, [lines.length]);
+    return () => {
+      if (lineTimer.current) clearInterval(lineTimer.current);
+      if (fadeTimer) clearTimeout(fadeTimer);
+    };
+  }, [lines.length, prefersReducedMotion]);
 
   useEffect(() => {
     const tid = setTimeout(() => setHeroQuote(getRandomQuote()), 0);
@@ -234,9 +258,11 @@ export default function HomePage() {
     { href: "/tutorials",   key: "tutorials", tag: "Guide",     cat: "Info",     Icon: MonitorPlay },
     { href: "/skf-microlog", key: "skfMicrolog", tag: "Vibration", cat: "Learn",   Icon: Activity },
     { href: "/abb-drivecare", key: "abbDriveCare", tag: "PDF Gen", cat: "Doc",   Icon: IconDocument },
+    { href: "/work-order",    key: "workOrder",    tag: "Doc Gen", cat: "Doc",   Icon: ClipboardList },
     { href: "/icc",           key: "icc",          tag: "Fault",       cat: "Power",    Icon: Bolt },
     { href: "/transformer",   key: "transformer",  tag: "kVA Sizing",  cat: "Power",    Icon: Box },
     { href: "/selectivity",   key: "selectivity",  tag: "Discrim",     cat: "Power",    Icon: GitFork },
+    { href: "/capacitor-kvar",key: "capacitorKvar",tag: "kVAR / PF",   cat: "Power",    Icon: Cpu },
   ];
 
   // Group calcs by category in defined order
@@ -314,7 +340,7 @@ export default function HomePage() {
                 opacity: 0.75,
               }}
             >
-              — {heroQuote?.author}
+              {heroQuote?.author}
             </span>
           </div>
         </div>
@@ -402,11 +428,18 @@ export default function HomePage() {
               from { opacity: 0; transform: translateY(4px); }
               to   { opacity: 1; transform: translateY(0); }
             }
+            @media (prefers-reduced-motion: reduce) {
+              .hero-tagline {
+                animation: none !important;
+                transition: none !important;
+              }
+            }
           `}</style>
 
           {/* Rotating phrase */}
           <p
             key={lineIdx}
+            className="hero-tagline"
             style={{
               fontFamily: "var(--font-mono)",
               fontSize: "clamp(11px, 1.4vw, 13px)",
@@ -414,10 +447,10 @@ export default function HomePage() {
               letterSpacing: "0.06em",
               margin: 0,
               lineHeight: 1.45,
-              opacity: lineFade ? 0 : 1,
-              transform: lineFade ? "translateY(-3px)" : "translateY(0)",
-              transition: "opacity 0.52s ease, transform 0.52s ease",
-              animation: !lineFade ? "tagline-in 0.6s ease both" : "none",
+              opacity: prefersReducedMotion ? 1 : lineFade ? 0 : 1,
+              transform: prefersReducedMotion ? "none" : lineFade ? "translateY(-3px)" : "translateY(0)",
+              transition: prefersReducedMotion ? "none" : "opacity 0.52s ease, transform 0.52s ease",
+              animation: !prefersReducedMotion && !lineFade ? "tagline-in 0.6s ease both" : "none",
             }}
           >
             {lines[lineIdx]}
@@ -443,24 +476,28 @@ export default function HomePage() {
             }}>
               by DummVinci
             </span>
-            {/* Dot separator */}
-            <span style={{ color: "var(--accent)", opacity: 0.3, fontSize: 10 }}>·</span>
-            {/* Progress dots */}
-            <div style={{ display: "flex", gap: 3, alignItems: "center" }}>
-              {lines.map((_, i) => (
-                <div
-                  key={i}
-                  style={{
-                    width: i === lineIdx ? 12 : 4,
-                    height: 3,
-                    borderRadius: 2,
-                    background: i === lineIdx ? "var(--accent)" : "var(--muted)",
-                    opacity: i === lineIdx ? 0.8 : 0.25,
-                    transition: "width 0.55s ease, opacity 0.55s ease",
-                  }}
-                />
-              ))}
-            </div>
+            {!prefersReducedMotion && (
+              <>
+                {/* Dot separator */}
+                <span style={{ color: "var(--accent)", opacity: 0.3, fontSize: 10 }}>·</span>
+                {/* Progress dots */}
+                <div style={{ display: "flex", gap: 3, alignItems: "center" }}>
+                  {lines.map((_, i) => (
+                    <div
+                      key={i}
+                      style={{
+                        width: i === lineIdx ? 12 : 4,
+                        height: 3,
+                        borderRadius: 2,
+                        background: i === lineIdx ? "var(--accent)" : "var(--muted)",
+                        opacity: i === lineIdx ? 0.8 : 0.25,
+                        transition: "width 0.55s ease, opacity 0.55s ease",
+                      }}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </div>
 
@@ -500,7 +537,6 @@ export default function HomePage() {
               transition: "all 0.2s ease",
             }}
           >
-            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#1d4ed8", boxShadow: "0 0 4px #1d4ed8" }} />
             Supported by PT Prima Tekindo Tirta Sejahtera
           </a>
         </div>
@@ -562,16 +598,6 @@ export default function HomePage() {
                 marginBottom: 10,
               }}
             >
-              <div
-                style={{
-                  width: 3,
-                  height: 14,
-                  borderRadius: 2,
-                  background: "var(--accent)",
-                  opacity: 0.6,
-                  flexShrink: 0,
-                }}
-              />
               <span
                 style={{
                   fontFamily: "var(--font-mono)",
