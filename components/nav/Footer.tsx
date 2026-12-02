@@ -186,7 +186,7 @@ export default function Footer() {
           textTransform: "uppercase",
           letterSpacing: "0.1em"
         }}>
-          — {quote?.author}
+          {quote?.author}
         </div>
       </div>
 
