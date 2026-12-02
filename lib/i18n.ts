@@ -52,18 +52,18 @@ export const T = {
       praxisGlyph: "πρᾶξις",
       praxisTriggerLabel: "Why Praxis?",
       praxisModal: {
-        title: "πρᾶξις — the heart of the brand",
+        title: "πρᾶξις: the heart of the brand",
         intro:
           "Praxis is the reminder that knowledge unwrought into action is only potential, and that action without thought is only reaction. Praxis is the meeting point of thinking and doing.",
         aristotleTitle: "Aristotle's three modes",
-        aristotleTheoria: "Theoria — to observe, to understand, to know.",
-        aristotlePoiesis: "Poiesis — to make, to produce, to specify.",
-        aristotlePraxis:  "Praxis — to act ethically and wisely, with the doing as its own end.",
+        aristotleTheoria: "Theoria: to observe, to understand, to know.",
+        aristotlePoiesis: "Poiesis: to make, to produce, to specify.",
+        aristotlePraxis:  "Praxis: to act ethically and wisely, with the doing as its own end.",
         engineeringTitle: "In the language of engineering",
         engineeringTheoria: "Knowing VSD / cable / IEC 60364 / ABB drives = knowledge.",
         engineeringPoiesis: "Configuring, sizing, commissioning a plant = practice.",
         engineeringPraxis:  "Documenting the lesson learned so others advance = mature praxis.",
-        moneyLineLead: "Because in the end —",
+        moneyLineLead: "Because in the end,",
         moneyLine:
           "Industry does not pay you for what you know. Industry pays you for the problems you can solve.",
         moneyLineTail: "And that is where the concept of praxis comes alive.",
@@ -73,7 +73,7 @@ export const T = {
       calcs: {
         cable: {
           title: "Cable Sizing",
-          desc: "IEC 60364 conductor selection — phase, ground, vdrop, derating. Supreme / Jembo suggestion.",
+          desc: "IEC 60364 conductor selection: phase, ground, vdrop, derating. Supreme / Jembo suggestion.",
         },
         vsd: {
           title: "VSD + Airflow",
@@ -89,7 +89,7 @@ export const T = {
         },
         brake: {
           title: "Braking Resistor",
-          desc: "STAHL crane braking resistor — Rmin/Rmax/Rtarget, peak & continuous kW, part code.",
+          desc: "STAHL crane braking resistor: Rmin/Rmax/Rtarget, peak & continuous kW, part code.",
         },
         panel: {
           title: "Panel Cooling",
@@ -105,7 +105,7 @@ export const T = {
         },
         starter: {
           title: "Motor Starter",
-          desc: "DOL & Star-Delta sizing — Siemens SIRIUS 3RV2 MPCB, 3RT2 contactors, 3RA2 compact kits + PLC wiring guide.",
+          desc: "DOL & Star-Delta sizing: Siemens SIRIUS 3RV2 MPCB, 3RT2 contactors, 3RA2 compact kits + PLC wiring guide.",
         },
         support: {
           title: "Support Hub",
@@ -121,7 +121,7 @@ export const T = {
         },
         convert: {
           title: "Unit Converter",
-          desc: "10 engineering categories — Power, Energy, Voltage, Resistance, Length, Temperature, Pressure, Torque, Flow, and more.",
+          desc: "10 engineering categories: Power, Energy, Voltage, Resistance, Length, Temperature, Pressure, Torque, Flow, and more.",
         },
         tutorials: {
           title: "Testing Tutorials",
@@ -133,7 +133,7 @@ export const T = {
         },
         skfMicrolog: {
           title: "SKF Microlog Learn",
-          desc: "Vibration analysis learning platform — 7 modules, severity calculator, diagnostic chart, and guided learning paths for PTTS team.",
+          desc: "Vibration analysis learning platform: 7 modules, severity calculator, diagnostic chart, and guided learning paths for PTTS team.",
           fileTag: "FILE",
           bpfo: "BPFO",
           headerTitle: "SKF Microlog",
@@ -189,7 +189,7 @@ export const T = {
         },
         capacitorKvar: {
           title: "Capacitor kVAR",
-          desc: "IEC 60831 capacitor kVAR sizing — deviation check, log, and XLS/PDF export.",
+          desc: "IEC 60831 capacitor kVAR sizing: deviation check, log, and XLS/PDF export.",
         },
         workOrder: {
           title: "Work Order",
@@ -682,18 +682,18 @@ export const T = {
       praxisGlyph: "πρᾶξις",
       praxisTriggerLabel: "Apa itu Praxis?",
       praxisModal: {
-        title: "πρᾶξις — inti dari brand ini",
+        title: "πρᾶξις: inti dari brand ini",
         intro:
           "Praxis adalah pengingat bahwa pengetahuan yang tidak diwujudkan menjadi tindakan hanyalah potensi, dan tindakan tanpa pemikiran hanyalah reaksi. Praxis adalah titik temu antara berpikir dan bertindak.",
         aristotleTitle: "Tiga modus Aristoteles",
-        aristotleTheoria: "Theoria — mengamati, memahami, mengetahui.",
-        aristotlePoiesis: "Poiesis — menciptakan, memproduksi, menyusun spek.",
-        aristotlePraxis:  "Praxis — bertindak secara etis dan bijaksana, dengan tindakan itu sendiri sebagai tujuan.",
+        aristotleTheoria: "Theoria: mengamati, memahami, mengetahui.",
+        aristotlePoiesis: "Poiesis: menciptakan, memproduksi, menyusun spek.",
+        aristotlePraxis:  "Praxis: bertindak secara etis dan bijaksana, dengan tindakan itu sendiri sebagai tujuan.",
         engineeringTitle: "Dalam bahasa engineering",
         engineeringTheoria: "Tahu teori VSD / cable / IEC 60364 / ABB = pengetahuan.",
         engineeringPoiesis: "Mengkonfigurasi, sizing, commissioning plant = praktik.",
         engineeringPraxis:  "Mendokumentasikan lesson learned agar orang lain berkembang = praxis yang matang.",
-        moneyLineLead: "Karena pada akhirnya —",
+        moneyLineLead: "Karena pada akhirnya,",
         moneyLine:
           "Dunia industri tidak dibayar berdasarkan apa yang Anda ketahui. Dunia industri dibayar berdasarkan masalah yang bisa Anda selesaikan.",
         moneyLineTail: "Dan di situlah konsep praxis hidup.",
@@ -807,19 +807,19 @@ export const T = {
         },
         icc: {
           title: "Arus Hubung Singkat Icc",
-          desc: "IEC 60909 — arus gangguan. Rangkaian impedansi utilitas + trafo + kabel → Icc3, Ip puncak, rekomendasi Icu breaker.",
+          desc: "IEC 60909: arus gangguan. Rangkaian impedansi utilitas + trafo + kabel → Icc3, Ip puncak, rekomendasi Icu breaker.",
         },
         transformer: {
           title: "Sizing Trafo Distribusi",
-          desc: "IEC 60076 — pemilihan kVA trafo distribusi. Frame standar, %Z, regulasi, dan Icc terminal sekunder.",
+          desc: "IEC 60076: pemilihan kVA trafo distribusi. Frame standar, %Z, regulasi, dan Icc terminal sekunder.",
         },
         selectivity: {
           title: "Studi Selektivitas",
-          desc: "IEC 60947-2 — diskriminasi breaker upstream-downstream. Aturan rasio In + electronic trip + matrix manufaktur.",
+          desc: "IEC 60947-2: diskriminasi breaker upstream-downstream. Aturan rasio In + electronic trip + matrix manufaktur.",
         },
         capacitorKvar: {
           title: "Kapasitor kVAR",
-          desc: "IEC 60831 — hitung kVAR kapasitor, cek deviasi, log ukur, ekspor XLS/PDF.",
+          desc: "IEC 60831: hitung kVAR kapasitor, cek deviasi, log ukur, ekspor XLS/PDF.",
         },
         workOrder: {
           title: "Work Order",

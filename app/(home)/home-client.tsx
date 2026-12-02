@@ -23,7 +23,7 @@ function getReducedMotionServerSnapshot() {
 const HERO_LINES: Record<"en" | "id", string[]> = {
   en: [
     "Where engineering knowledge becomes specification",
-    "Precision is not a feature — it is the standard",
+    "Precision is not a feature. It is the standard.",
     "From first principles to final installation",
     "Every watt accounted. Every ampere justified.",
     "A language of precision for those who build",
@@ -33,7 +33,7 @@ const HERO_LINES: Record<"en" | "id", string[]> = {
   ],
   id: [
     "Di mana pengetahuan rekayasa menjadi spesifikasi",
-    "Presisi bukan fitur — ini adalah standar",
+    "Presisi bukan fitur. Ini adalah standar.",
     "Dari prinsip dasar hingga instalasi akhir",
     "Setiap watt diperhitungkan. Setiap ampere dijustifikasi.",
     "Bahasa presisi untuk mereka yang membangun",
@@ -340,7 +340,7 @@ export default function HomePage() {
                 opacity: 0.75,
               }}
             >
-              — {heroQuote?.author}
+              {heroQuote?.author}
             </span>
           </div>
         </div>
