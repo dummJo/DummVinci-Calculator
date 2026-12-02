@@ -550,7 +550,6 @@ export default function AbbDriveCarePage() {
           border: none; 
           border-bottom: 1.5px solid var(--border); 
           background: transparent; 
-          outline: none; 
           font-size: 14px; 
           font-weight: 600; 
           color: var(--dark); 
@@ -587,7 +586,6 @@ export default function AbbDriveCarePage() {
           border: none; 
           border-bottom: 1.5px solid var(--border); 
           background: transparent; 
-          outline: none; 
           padding: 4px 0; 
           width: 100%; 
           transition: border-color 0.2s ease;
@@ -603,7 +601,6 @@ export default function AbbDriveCarePage() {
           border: 1.5px solid var(--border); 
           border-radius: 8px;
           background: var(--light-2); 
-          outline: none; 
           padding: 8px 12px; 
           width: 100%; 
           resize: vertical; 
@@ -631,7 +628,6 @@ export default function AbbDriveCarePage() {
           color: var(--gray);
           cursor: pointer;
           transition: all 0.2s ease;
-          outline: none;
           user-select: none;
         }
         .status-radio-btn:hover {
@@ -726,7 +722,6 @@ export default function AbbDriveCarePage() {
           border: none;
           border-top: 1px solid var(--border);
           background: #fff;
-          outline: none;
           font-family: var(--font-h);
           font-size: 11px;
           font-weight: 600;
@@ -747,7 +742,7 @@ export default function AbbDriveCarePage() {
         .sig-block { text-align: center; }
         .sig-label { font-family: var(--font-h); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray); margin-bottom: 6px; }
         .sig-line { border-bottom: 1.5px solid var(--dark); width: 200px; margin: 60px auto 6px; }
-        .sig-input { font-family: var(--font-h); font-size: 13px; font-weight: 600; color: var(--dark); border: none; border-bottom: 1.5px dashed var(--border); background: transparent; outline: none; text-align: center; width: 200px; margin: 4px auto; display: block; transition: border-color 0.2s ease; }
+        .sig-input { font-family: var(--font-h); font-size: 13px; font-weight: 600; color: var(--dark); border: none; border-bottom: 1.5px dashed var(--border); background: transparent; text-align: center; width: 200px; margin: 4px auto; display: block; transition: border-color 0.2s ease; }
         .sig-input:focus { border-color: var(--orange); }
 
         /* Header block */
@@ -756,7 +751,7 @@ export default function AbbDriveCarePage() {
         .hd-title { font-family: var(--font-h); font-size: 26px; font-weight: 800; letter-spacing: -0.025em; color: var(--dark); margin-bottom: 5px; }
         .hd-date-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
         .hd-date-label { font-family: var(--font-h); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); }
-        .hd-date-input { border: none; border-bottom: 1.5px solid var(--border); background: transparent; outline: none; font-size: 13px; font-weight: 600; color: var(--dark); padding: 2px 4px; font-family: var(--font-h); transition: border-color 0.2s ease; }
+        .hd-date-input { border: none; border-bottom: 1.5px solid var(--border); background: transparent; font-size: 13px; font-weight: 600; color: var(--dark); padding: 2px 4px; font-family: var(--font-h); transition: border-color 0.2s ease; }
         .hd-date-input:focus { border-color: var(--orange); }
 
         .form-textarea {
@@ -767,7 +762,6 @@ export default function AbbDriveCarePage() {
           border: 1.5px solid var(--border); 
           border-radius: 8px;
           background: var(--light-2); 
-          outline: none; 
           padding: 10px 14px; 
           width: 100%; 
           resize: vertical; 
@@ -789,7 +783,18 @@ export default function AbbDriveCarePage() {
           color: var(--gray);
           font-style: italic;
           resize: none;
-          outline: none;
+        }
+        .u-input:focus-visible,
+        .rpt-table input:focus-visible,
+        .rpt-table textarea:focus-visible,
+        .status-radio-btn:focus-visible,
+        .img-caption-input:focus-visible,
+        .sig-input:focus-visible,
+        .hd-date-input:focus-visible,
+        .form-textarea:focus-visible,
+        .read-only-comments:focus-visible {
+          outline: 2px solid var(--orange);
+          outline-offset: 2px;
         }
 
         /* Buttons and actions */

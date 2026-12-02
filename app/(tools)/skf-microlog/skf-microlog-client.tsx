@@ -58,7 +58,7 @@ const TAG_COLORS: Record<string, string> = {
 const inputStyleBase = {
   width: "100%", padding: "10px 14px", borderRadius: 10, fontSize: 14,
   background: "rgba(255,255,255,0.04)", border: "1px solid var(--glass-border)",
-  color: "var(--fg)", fontFamily: "var(--font-mono)", outline: "none",
+  color: "var(--fg)", fontFamily: "var(--font-mono)",
   transition: "border-color 0.2s ease",
 } as const;
 

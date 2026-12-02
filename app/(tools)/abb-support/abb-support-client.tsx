@@ -48,7 +48,7 @@ export default function AbbSupportHub() {
   const decoded = useMemo(() => {
     if (!validN) return null;
     return swDef.bits.map(b => ({ ...b, active: Boolean((parsedN >> b.bit) & 1) }));
-  }, [swValue, swParam, swDef, validN, parsedN]);
+  }, [swDef, validN, parsedN]);
 
   const activeCritical = decoded?.filter(b => b.active && (b.severity === "fault" || b.severity === "warn")) ?? [];
 
@@ -128,7 +128,6 @@ export default function AbbSupportHub() {
                   color: "var(--fg)",
                   fontFamily: "var(--font-mono)",
                   fontSize: 16,
-                  outline: "none",
                   transition: "border-color 0.2s",
                 }}
               />
@@ -278,7 +277,6 @@ export default function AbbSupportHub() {
                       color: "var(--fg)",
                       fontFamily: "var(--font-mono)",
                       fontSize: 14,
-                      outline: "none",
                       cursor: "pointer",
                     }}
                   >
@@ -312,7 +310,6 @@ export default function AbbSupportHub() {
                       fontFamily: "var(--font-mono)",
                       fontSize: 24,
                       fontWeight: 700,
-                      outline: "none",
                       boxSizing: "border-box",
                     }}
                   />
