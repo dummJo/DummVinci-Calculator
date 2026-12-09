@@ -1,19 +1,15 @@
 # PTTS Praxis — Engineering Suite
 
-> Professional, high-fidelity engineering calculator and industrial panel estimator.  
+> Engineering calculators and an industrial panel estimator.
 > **PTTS Praxis** · by DummVinci · Engineered by [dummjo.dev](https://dummjo.dev)
 >
 > Product name **PTTS Praxis** · trademark/attribution **by DummVinci** — see [BRAND.md](./BRAND.md).
 
 ---
 
-## 🤝 Special Thanks & Supported By
+## Project support
 
-**This project is proudly supported by [PT Prima Tekindo Tirta Sejahtera (PTTS)](https://www.ptts.co.id/).**
-
-We extend our deepest gratitude to PTTS for their continued support, domain expertise, and collaboration in making this industrial engineering tool a reality. Their commitment to excellence in the automation and electrical sector has been instrumental in shaping the precision sizing logic, drive configurations, and panel layout libraries found within this application.
-
-*Terima kasih atas dukungannya, PTTS!*
+[PT Prima Tekindo Tirta Sejahtera (PTTS)](https://www.ptts.co.id/) supports the project with industrial automation and electrical engineering expertise.
 
 ---
 
@@ -32,9 +28,9 @@ We extend our deepest gratitude to PTTS for their continued support, domain expe
 ## Structure
 
 ```text
-📦 DummVinci-Calculator
+DummVinci-Calculator
 │
-├── 🗂️  app/                         # Next.js App Router
+├── app/                         # Next.js App Router
 │   ├── layout.tsx, globals.css      # Root shell + theme
 │   ├── (home)/page.tsx              # Landing `/` (route group — URL unchanged)
 │   └── (tools)/                     # All calculator & utility routes (URLs unchanged)
@@ -42,11 +38,11 @@ We extend our deepest gratitude to PTTS for their continued support, domain expe
 │       ├── panel/, panel-layout/, plc/, pid/, braking-resistor/
 │       ├── convert/, tutorials/, abb-support/
 │
-├── 🧩  components/                  # UI (calc fields, nav, chrome)
-├── 📚  lib/calc/                    # Pure TS engineering logic
-├── 📦  data/                        # JSON catalogs (ABB, Siemens, STAHL, enclosures)
-├── 📐  standards/                   # Internal engineering notes for AI/agents
-└── 📋  CHANGELOG.md
+├── components/                  # UI (calc fields, nav, chrome)
+├── lib/calc/                    # Pure TS engineering logic
+├──  data/                        # JSON catalogs (ABB, Siemens, STAHL, enclosures)
+├── standards/                   # Internal engineering notes for AI/agents
+└── CHANGELOG.md
 ```
 
 ---
