@@ -23,7 +23,7 @@ brandVinci      = "Praxis"   → bold accent (the hero word)
 brandCalculator = "Suite"    → mono uppercase superscript
 ```
 
-Rendered: **_PTTS_ Praxis** ᴿˢᵘⁱᵗᵉ — used in `TopBar`, `SplashScreen`,
+Rendered: **_PTTS_ Praxis** ᴿˢᵘⁱᵗᵉ — used in `TopBar`,
 `(home)/page.tsx`, and `SharedWatermark`.
 
 ## Where each string lives

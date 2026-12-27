@@ -29,8 +29,8 @@ function LangToggle() {
           aria-pressed={lang === l}
           onClick={() => setLang(l)}
           style={{
-            minWidth: 34,
-            minHeight: 34,
+            minWidth: 44,
+            minHeight: 44,
             padding: "4px 10px",
             borderRadius: "var(--r-pill)",
             fontFamily: "var(--font-mono)",
@@ -59,25 +59,24 @@ export default function TopBar() {
   return (
     <header
       aria-label="Site header"
+      className="praxis-site-header"
       style={{
         position: "sticky",
         top: 0,
         zIndex: 90,
         height: "var(--nav-height)",
-        background: "var(--nav-bg)",
-        backdropFilter: "var(--nav-blur)",
-        WebkitBackdropFilter: "var(--nav-blur)",
-        borderBottom: "none",
+        background: "var(--bg)",
+        borderBottom: "1px solid var(--border)",
 
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "0 20px",
-        gap: 12,
+        padding: "0 clamp(10px, 3vw, 20px)",
+        gap: 8,
       }}
     >
       {/* Logo */}
-      <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0, textDecoration: "none" }}>
+      <Link href="/" aria-label="PTTS Praxis" style={{ display: "flex", alignItems: "center", minHeight: 44, gap: 6, flexShrink: 0, textDecoration: "none" }}>
         <div style={{
           height: 32,
           width: 32,
@@ -91,7 +90,7 @@ export default function TopBar() {
           boxShadow: "0 1px 3px rgba(0, 0, 0, 0.05)",
         }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-dv-ptts.png" alt="DummVinci x PTTS" style={{ height: "100%", width: "100%", objectFit: "cover" }} />
+          <img src="/logo-dv-ptts.png" width={32} height={32} alt="" style={{ height: "100%", width: "100%", objectFit: "cover" }} />
         </div>
         <div style={{
           fontFamily: "var(--font-display)",
@@ -104,7 +103,7 @@ export default function TopBar() {
           alignItems: "baseline",
           gap: "0.15em"
         }}>
-          <span style={{ fontWeight: 300, fontStyle: "italic", opacity: 0.7 }}>{t.nav.brandDumm}</span>
+          <span style={{ fontWeight: 300, fontStyle: "italic" }}>{t.nav.brandDumm}</span>
           <span style={{ fontWeight: 700, color: "var(--accent)" }}>{t.nav.brandVinci}</span>
           <span style={{ 
             fontFamily: "var(--font-mono)", 
@@ -113,7 +112,6 @@ export default function TopBar() {
             letterSpacing: "0.15em", 
             textTransform: "uppercase",
             marginLeft: 4,
-            opacity: 0.5,
             color: "var(--accent)"
           }}>
             {t.nav.brandCalculator}

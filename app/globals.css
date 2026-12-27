@@ -381,6 +381,13 @@ textarea:disabled,
   color: var(--bg);
 }
 
+.praxis-site-header :is(a, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.praxis-site-header :is(a, button):hover { text-decoration: underline !important; }
+
 /* ─── Links ─── */
 a {
   color: var(--accent);
