@@ -12,28 +12,43 @@ import RecentDropdown from "@/components/calc/RecentDropdown";
 import ShareButton from "@/components/share/ShareButton";
 import StandardsRef from "@/components/calc/StandardsRef";
 import AuditFooter from "@/components/calc/AuditFooter";
+import GuardPrompt from "@/components/calc/GuardPrompt";
 import { sizeVsd, VsdResult, IpRating } from "@/lib/calc/vsd";
-import type { DriveApp, Voltage } from "@/lib/calc/vsd";
+import type { DriveApp } from "@/lib/calc/vsd";
+import { fieldErrorText, validateVsdInputs, vsdInputFrom, VSD_BOUNDS } from "@/lib/calc/input-guard";
+import type { VsdField } from "@/lib/calc/input-guard";
 import { useLang } from "@/lib/i18n";
 import Footer from "@/components/nav/Footer";
 import Footnote from "@/components/calc/Footnote";
 import { useToolHistory } from "@/lib/use-tool-history";
 
-export default function VsdPage() {
+/** Initial field values and guard state. Used by the component tests; the route passes nothing. */
+export interface VsdInitial {
+  inputs?: Partial<Record<"motorKw" | "voltage" | "deltaT" | "ambient" | "altitude", string>>;
+  submitted?: boolean;
+}
+
+export default function VsdPage({ initial }: { initial?: VsdInitial } = {}) {
   const { t } = useLang();
   const tv = t.vsd;
 
-  const [motorKw, setMotorKw] = useState("22");
-  const [voltage, setVoltage] = useState<string>("400");
+  const [motorKw, setMotorKw] = useState(initial?.inputs?.motorKw ?? "22");
+  const [voltage, setVoltage] = useState<string>(initial?.inputs?.voltage ?? "400");
   const [app,     setApp]     = useState<DriveApp>("pump");
   const [heavy,   setHeavy]   = useState(false);
-  const [deltaT,   setDeltaT]   = useState("12");
-  const [ambient,  setAmbient]  = useState("40");
-  const [altitude, setAltitude] = useState("0");
+  const [deltaT,   setDeltaT]   = useState(initial?.inputs?.deltaT ?? "12");
+  const [ambient,  setAmbient]  = useState(initial?.inputs?.ambient ?? "40");
+  const [altitude, setAltitude] = useState(initial?.inputs?.altitude ?? "0");
   const [variant, setVariant] = useState<"01" | "02" | "04" | "07" | "31" | "34" | "37" | "040C" | "040S">("01");
   const [ipPref,  setIpPref]  = useState<IpRating>("IP21");
 
   const [result, setResult] = useState<VsdResult | null>(null);
+  // True after a calculation was attempted with invalid input. Messages then
+  // follow the fields live until they are fixed.
+  const [submitted, setSubmitted] = useState(initial?.submitted ?? false);
+  // FieldKwAmp keeps its own display string; remount it when a restored or
+  // shared snapshot sets the kW state so the field shows the value in use.
+  const [kwFieldKey, setKwFieldKey] = useState(0);
 
   const voltageNum = useMemo(() => parseFloat(voltage) || 400, [voltage]);
 
@@ -42,7 +57,7 @@ export default function VsdPage() {
   }), [motorKw, voltage, app, heavy, deltaT, ambient, altitude, variant, ipPref]);
 
   const applyInputs = useCallback((i: Record<string, unknown>) => {
-    if (typeof i.motorKw  === "string") setMotorKw(i.motorKw);
+    if (typeof i.motorKw  === "string") { setMotorKw(i.motorKw); setKwFieldKey(k => k + 1); }
     if (typeof i.voltage  === "string") setVoltage(i.voltage);
     if (typeof i.app      === "string") setApp(i.app as DriveApp);
     if (typeof i.heavy    === "boolean") setHeavy(i.heavy);
@@ -55,18 +70,25 @@ export default function VsdPage() {
 
   const { saveSnapshot, restoreSnapshot } = useToolHistory("vsd", formInputs, applyInputs);
 
+  const guard = useMemo(
+    () => validateVsdInputs({ motorKw, voltage, app, ambient, altitude, deltaT, variant, ipPref }),
+    [motorKw, voltage, app, ambient, altitude, deltaT, variant, ipPref],
+  );
+  const showErrors = submitted && !guard.ok;
+  const fieldError = (f: VsdField, unit = ""): string | null => {
+    const e = showErrors ? guard.errors[f] : undefined;
+    return e ? fieldErrorText(e, tv, unit) : null;
+  };
+
   function handleCalc() {
-    const r = sizeVsd({
-      motorKw:      parseFloat(motorKw) || 0,
-      voltage:      ((parseInt(voltage) || 400) as Voltage),
-      app,
-      dutyHeavy:    heavy,
-      panelDeltaT:  parseFloat(deltaT)  || 12,
-      ambientC:     parseFloat(ambient) || 40,
-      altitudeM:    parseFloat(altitude) || 0,
-      variant:      variant,
-      ipPreference: ipPref,
-    });
+    if (!guard.ok) {
+      // Invalid input: no recommendation, no stale result, no history entry.
+      setSubmitted(true);
+      setResult(null);
+      return;
+    }
+    setSubmitted(false);
+    const r = sizeVsd(vsdInputFrom(guard.values, heavy));
     setResult(r);
     saveSnapshot(
       r.ratedKw > 0
@@ -88,6 +110,7 @@ export default function VsdPage() {
         <div className="sec-label"><span>MOTOR & POWER</span></div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 20, marginBottom: 20 }}>
           <FieldKwAmp
+            key={kwFieldKey}
             label={tv.motorPower}
             voltage={voltageNum}
             defaultMode="kw"
@@ -95,9 +118,11 @@ export default function VsdPage() {
             onChange={(_, kw) => setMotorKw(kw.toFixed(2))}
             required
             hint={tv.motorPowerHint}
+            error={fieldError("motorKw") ? { kw: tv.errKw, a: tv.errAmps } : null}
           />
           <FieldSelect
             label={tv.lineVoltage} value={voltage} onChange={setVoltage}
+            error={fieldError("voltage")}
             options={[
               { value: "380", label: "380 V (Standard)" },
               { value: "400", label: "400 V (IEC standard)" },
@@ -114,6 +139,7 @@ export default function VsdPage() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 20, marginBottom: 20 }}>
           <FieldSelect
             label={tv.app} value={app} onChange={v => setApp(v as DriveApp)}
+            error={fieldError("app")}
             options={[
               { value: "pump",       label: tv.appPump },
               { value: "fan",        label: tv.appFan },
@@ -135,11 +161,13 @@ export default function VsdPage() {
             label={tv.ambient} unit="°C"
             value={ambient} onChange={setAmbient}
             min={10} max={55} step={1} hint={tv.ambientHint}
+            error={fieldError("ambient", VSD_BOUNDS.ambient.unit)}
           />
           <FieldNumber
             label="Altitude" unit="m"
             value={altitude} onChange={setAltitude}
             min={0} max={5000} step={100}
+            error={fieldError("altitude", VSD_BOUNDS.altitude.unit)}
             hint="ABB derate: 1%/100m above 1000m"
           />
         </div>
@@ -150,6 +178,7 @@ export default function VsdPage() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 20, marginBottom: 20 }}>
           <FieldSelect
             label="Environmental (IP)" value={ipPref} onChange={v => setIpPref(v as IpRating)}
+            error={fieldError("ipPref")}
             options={[
               { value: "IP21", label: "IP21 (Wall / Inside Panel)" },
               { value: "IP55", label: "IP55 (Dust/Water Protected)" },
@@ -157,6 +186,7 @@ export default function VsdPage() {
             ]}
           />
           <FieldSelect
+            error={fieldError("variant")}
             label={tv.construction} value={variant} onChange={v => setVariant(v as "01" | "02" | "04" | "07" | "31" | "34" | "37" | "040C" | "040S")}
             options={[
               { value: "01", label: tv.constWall },
@@ -174,6 +204,7 @@ export default function VsdPage() {
             label={tv.panelDt} unit="K"
             value={deltaT} onChange={setDeltaT}
             min={5} max={25} step={1} hint={tv.panelDtHint}
+            error={fieldError("deltaT", VSD_BOUNDS.deltaT.unit)}
           />
         </div>
 
@@ -195,13 +226,15 @@ export default function VsdPage() {
 
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginTop: 8 }}>
           <button className="btn-primary" onClick={handleCalc}
-            style={{ flex: "1 1 200px", justifyContent: "center" }}>
+            style={{ flex: "1 1 200px", justifyContent: "center", minHeight: 44 }}>
             {tv.btnCalc}
           </button>
           <RecentDropdown tool="vsd" onRestore={restoreSnapshot} />
           <ShareButton tool="vsd" inputs={formInputs} enabled={result !== null} />
         </div>
       </div>
+
+      <GuardPrompt message={showErrors ? tv.promptFix : null} />
 
       {result && (
         <ResultCard

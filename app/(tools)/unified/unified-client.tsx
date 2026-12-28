@@ -11,6 +11,12 @@ import RecentDropdown from "@/components/calc/RecentDropdown";
 import ShareButton from "@/components/share/ShareButton";
 import StandardsRef from "@/components/calc/StandardsRef";
 import AuditFooter from "@/components/calc/AuditFooter";
+import GuardPrompt from "@/components/calc/GuardPrompt";
+import {
+  errorsForFields, fieldErrorText, parseNumeric, validateUnifiedInputs,
+  unifiedInputFrom, UNIFIED_STEP1_FIELDS, UNIFIED_STEP2_FIELDS,
+} from "@/lib/calc/input-guard";
+import type { UnifiedField } from "@/lib/calc/input-guard";
 import { useLang } from "@/lib/i18n";
 import Footer from "@/components/nav/Footer";
 import { sizeMotorStarter, UnifiedResult, estimateAmps } from "@/lib/calc/unified";
@@ -104,30 +110,42 @@ function SummaryStrip({ result, t }: { result: UnifiedResult, t: ReturnType<type
   );
 }
 
-export default function UnifiedPage() {
+/** Initial field values and guard state. Used by the component tests; the route passes nothing. */
+export interface UnifiedInitial {
+  inputs?: Partial<Record<"motorKw" | "motorAmps" | "cableLen" | "ambient" | "fault", string>>;
+  step?: 1 | 2;
+  submitted?: boolean;
+}
+
+export default function UnifiedPage({ initial }: { initial?: UnifiedInitial } = {}) {
   const { t } = useLang();
   const tu = t.unified;
 
   // State
-  const [motorKw, setMotorKw] = useState("7.5");
-  const [motorAmps, setMotorAmps] = useState("");
+  const [motorKw, setMotorKw] = useState(initial?.inputs?.motorKw ?? "7.5");
+  const [motorAmps, setMotorAmps] = useState(initial?.inputs?.motorAmps ?? "");
   const [voltage, setVoltage] = useState<Voltage>(400);
   const [app, setApp] = useState<DriveApp>("pump");
   const [heavy, setHeavy] = useState(false);
-  const [cableLen, setCableLen] = useState("30");
+  const [cableLen, setCableLen] = useState(initial?.inputs?.cableLen ?? "30");
   const [insulation, setInsulation] = useState<Insulation>("PVC");
   const [install, setInstall] = useState<Install>("tray");
-  const [ambient, setAmbient] = useState("35");
-  const [fault, setFault] = useState("10");
+  const [ambient, setAmbient] = useState(initial?.inputs?.ambient ?? "35");
+  const [fault, setFault] = useState(initial?.inputs?.fault ?? "10");
   const [variant, setVariant] = useState<"01" | "02" | "04" | "07" | "31" | "34" | "37" | "040C" | "040S">("01");
   const [ipPref, setIpPref] = useState<IpRating>("IP21");
   const [result, setResult] = useState<UnifiedResult | null>(null);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState<number>(initial?.step ?? 1);
+  // True after Next / Generate was pressed with invalid input. Messages then
+  // follow the fields live until they are fixed.
+  const [submitted, setSubmitted] = useState(initial?.submitted ?? false);
 
-  const estimatedFla = useMemo(
-    () => estimateAmps(parseFloat(motorKw) || 0, voltage),
-    [motorKw, voltage],
-  );
+  // The FLA hint is shown only for a valid kW (finite, > 0). Otherwise it used to
+  // print "-1.9 A" or "0.0 A", a number the calculation must not use.
+  const estimatedFla = useMemo(() => {
+    const kw = parseNumeric(motorKw);
+    return kw.state === "ok" && kw.n > 0 ? estimateAmps(kw.n, voltage) : null;
+  }, [motorKw, voltage]);
 
   const formInputs = useMemo(() => ({
     motorKw, motorAmps, voltage, app, heavy, cableLen, insulation, install,
@@ -152,22 +170,44 @@ export default function UnifiedPage() {
 
   const { saveSnapshot, restoreSnapshot } = useToolHistory("unified", formInputs, applyInputs);
 
+  const guard = useMemo(
+    () => validateUnifiedInputs({
+      motorKw, motorAmps, voltage, app, variant, ipPref, cableLen, insulation, install, ambient, fault,
+    }),
+    [motorKw, motorAmps, voltage, app, variant, ipPref, cableLen, insulation, install, ambient, fault],
+  );
+  const stepErrors = errorsForFields(
+    guard.errors,
+    step === 1 ? UNIFIED_STEP1_FIELDS : step === 2 ? UNIFIED_STEP2_FIELDS : [],
+  );
+  const showErrors = submitted && Object.keys(stepErrors).length > 0;
+  const fieldError = (f: UnifiedField, unit = ""): string | null => {
+    const e = showErrors ? stepErrors[f] : undefined;
+    return e ? fieldErrorText(e, tu, unit) : null;
+  };
+
+  // Step 1 -> 2: only the step 1 fields have to be valid.
+  const goNext = () => {
+    if (Object.keys(errorsForFields(guard.errors, UNIFIED_STEP1_FIELDS)).length > 0) {
+      setSubmitted(true);
+      setResult(null);
+      return;
+    }
+    setSubmitted(false);
+    setStep(2);
+  };
+
   const calculate = () => {
-    const res = sizeMotorStarter({
-      motorKw: parseFloat(motorKw) || 0,
-      motorAmps: motorAmps ? parseFloat(motorAmps) : undefined,
-      voltage,
-      app,
-      dutyHeavy: heavy,
-      cableLengthM: parseFloat(cableLen) || 0,
-      cableInsulation: insulation,
-      cableInstall: install,
-      ambientC: parseFloat(ambient) || 0,
-      faultCurrentKa: parseFloat(fault) || 0,
-      panelDeltaT: 10,
-      driveVariant: variant,
-      ipPreference: ipPref,
-    });
+    if (!guard.ok) {
+      // Invalid input: no result, no history entry, never step 3. If a step 1
+      // field is the problem (restored or shared state), go back to it.
+      setSubmitted(true);
+      setResult(null);
+      if (Object.keys(errorsForFields(guard.errors, UNIFIED_STEP1_FIELDS)).length > 0) setStep(1);
+      return;
+    }
+    setSubmitted(false);
+    const res = sizeMotorStarter(unifiedInputFrom(guard.values, heavy));
     setResult(res);
     saveSnapshot(`${motorKw}kW ${app} → ${res.vsd.partCode} + ${res.cable.phaseSize}mm²`);
     setStep(3);
@@ -337,11 +377,15 @@ export default function UnifiedPage() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 20, marginBottom: 24 }}>
               <FieldNumber
                 label={tu.motorKw} value={motorKw} onChange={setMotorKw}
-                hint={`${t.vsd.motorPowerHint} (FLA: ${estimatedFla.toFixed(1)} A)`}
+                hint={estimatedFla === null
+                  ? t.vsd.motorPowerHint
+                  : `${t.vsd.motorPowerHint} (FLA: ${estimatedFla.toFixed(1)} A)`}
                 required
+                error={fieldError("motorKw")}
               />
               <FieldSelect
                 label={tu.voltage} value={voltage.toString()} onChange={v => setVoltage(parseInt(v) as Voltage)}
+                error={fieldError("voltage")}
                 options={[
                   { value: "380", label: "380 V (Standard)" },
                   { value: "400", label: "400 V (IEC standard)" },
@@ -352,6 +396,7 @@ export default function UnifiedPage() {
               <FieldNumber
                 label={tu.motorAmps} value={motorAmps} onChange={setMotorAmps}
                 hint={tu.motorAmpsHint || "Optional if nameplate available"}
+                error={fieldError("motorAmps")}
               />
             </div>
 
@@ -361,6 +406,7 @@ export default function UnifiedPage() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 20, marginBottom: 24 }}>
               <FieldSelect
                 label={tu.app} value={app} onChange={v => setApp(v as DriveApp)}
+                error={fieldError("app")}
                 options={[
                   { value: "pump",      label: t.vsd.appPump },
                   { value: "fan",       label: t.vsd.appFan },
@@ -379,6 +425,7 @@ export default function UnifiedPage() {
             <div className="sec-label"><span>{tu.secDriveSpec || "DRIVE SPECIFICATION"}</span></div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 20, marginBottom: 24 }}>
               <FieldSelect
+                error={fieldError("variant")}
                 label={tu.driveVariant} value={variant} onChange={v => setVariant(v as "01" | "02" | "04" | "07" | "31" | "34" | "37" | "040C" | "040S")}
                 options={[
                   { value: "01", label: t.vsd.constWall },
@@ -394,6 +441,7 @@ export default function UnifiedPage() {
               />
               <FieldSelect
                 label="Environmental Rating" value={ipPref} onChange={v => setIpPref(v as IpRating)}
+                error={fieldError("ipPref")}
                 options={[
                   { value: "IP21", label: "IP21 — Standard Wall/Indoor" },
                   { value: "IP55", label: "IP55 — Dust/Wet Protected" },
@@ -429,7 +477,7 @@ export default function UnifiedPage() {
                 <RecentDropdown tool="unified" onRestore={(snap) => { restoreSnapshot(snap); }} />
                 <ShareButton tool="unified" inputs={formInputs} enabled={result !== null} />
               </div>
-              <button className="btn-primary" style={{ padding: "14px 32px" }} onClick={() => setStep(2)}>
+              <button className="btn-primary" style={{ padding: "14px 32px", minHeight: 44 }} onClick={goNext}>
                 {tu.btnNextRouting || "Next: Routing & Environment →"}
               </button>
             </div>
@@ -441,9 +489,10 @@ export default function UnifiedPage() {
           <div className="calc-col-input wizard-pane" style={{ width: "100%" }}>
             <div className="sec-label"><span>{t.cable.secInstall}</span></div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 20, marginBottom: 24 }}>
-              <FieldNumber label={tu.cableLen} value={cableLen} onChange={setCableLen} unit="m" />
+              <FieldNumber label={tu.cableLen} value={cableLen} onChange={setCableLen} unit="m" error={fieldError("cableLen", "m")} />
               <FieldSelect
                 label={t.cable.insulation} value={insulation} onChange={v => setInsulation(v as Insulation)}
+                error={fieldError("insulation")}
                 options={[
                   { value: "PVC",  label: t.cable.insulPvc },
                   { value: "XLPE", label: t.cable.insulXlpe },
@@ -451,6 +500,7 @@ export default function UnifiedPage() {
               />
               <FieldSelect
                 label={t.cable.installMethod} value={install} onChange={v => setInstall(v as Install)}
+                error={fieldError("install")}
                 options={[
                   { value: "air",     label: t.cable.methodAir },
                   { value: "tray",    label: t.cable.methodTray },
@@ -458,7 +508,7 @@ export default function UnifiedPage() {
                   { value: "buried",  label: t.cable.methodBuried },
                 ]}
               />
-              <FieldNumber label={tu.ambient} value={ambient} onChange={setAmbient} unit="°C" />
+              <FieldNumber label={tu.ambient} value={ambient} onChange={setAmbient} unit="°C" error={fieldError("ambient", "°C")} />
             </div>
 
             <div style={{ marginTop: 0, padding: 16, background: "rgba(var(--accent-rgb),0.08)", border: "1px solid rgba(var(--accent-rgb),0.2)", borderRadius: 16, display: "flex", gap: 12, marginBottom: 24 }}>
@@ -487,14 +537,14 @@ export default function UnifiedPage() {
 
             <div className="sec-label"><span>{t.breaker.secCircuit}</span></div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 20, marginBottom: 24 }}>
-              <FieldNumber label={tu.fault} value={fault} onChange={setFault} unit="kA" />
+              <FieldNumber label={tu.fault} value={fault} onChange={setFault} unit="kA" error={fieldError("fault", "kA")} />
             </div>
 
             <div className="wizard-nav-bar">
-              <button className="btn-secondary" style={{ padding: "14px 32px", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "var(--r-md)", color: "white" }} onClick={() => setStep(1)}>
+              <button className="btn-secondary" style={{ padding: "14px 32px", minHeight: 44, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "var(--r-md)", color: "white" }} onClick={() => setStep(1)}>
                 ← Back
               </button>
-              <button className="btn-primary" style={{ padding: "14px 48px" }} onClick={calculate}>
+              <button className="btn-primary" style={{ padding: "14px 48px", minHeight: 44 }} onClick={calculate}>
                 {tu.btnGenBoq || "Generate System BOQ Draft"}
               </button>
             </div>
@@ -556,6 +606,8 @@ export default function UnifiedPage() {
           </div>
         )}
       </div>
+
+      <GuardPrompt message={showErrors ? tu.promptFix : null} />
 
       {result && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12, alignItems: "center" }}>

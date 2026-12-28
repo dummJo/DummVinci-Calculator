@@ -1,6 +1,7 @@
 "use client";
 import { useId, useState, useEffect } from "react";
 import { useLang } from "@/lib/i18n";
+import FieldError, { describedBy, guardBorder } from "./FieldError";
 
 const SQRT3 = 1.7320508;
 
@@ -30,12 +31,18 @@ interface Props {
   required?: boolean;
   hint?: string;
   min?: number;
+  /**
+   * Guarded field: an object = invalid (message for kW mode and for A mode, the
+   * field shows the one that matches its current mode), null = valid,
+   * undefined = not guarded.
+   */
+  error?: { kw: string; a: string } | null;
 }
 
 export default function FieldKwAmp({
   label, voltage, phase = "3ph", pf = 0.85,
   defaultMode = "a", defaultAmps, defaultKw,
-  onChange, required, hint, min = 0,
+  onChange, required, hint, min = 0, error,
 }: Props) {
   const { t } = useLang();
 
@@ -48,6 +55,7 @@ export default function FieldKwAmp({
   const [focused, setFocused] = useState(false);
   const inputId = useId();
   const hintId = useId();
+  const errId = useId();
 
   // Re-derive secondary value when voltage / phase / pf changes
   useEffect(() => {
@@ -87,6 +95,8 @@ export default function FieldKwAmp({
     : mode === "a" && aVal > 0
       ? t.kwamp.estimatedKw(ampsToKw(aVal, voltage, phase, pf), voltage, phase, pf)
       : null;
+
+  const errorText = error ? (mode === "a" ? error.a : error.kw) : error;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -145,7 +155,8 @@ export default function FieldKwAmp({
       {/* Input */}
       <input
         id={inputId}
-        aria-describedby={hint ? hintId : undefined}
+        aria-describedby={describedBy(hint ? hintId : undefined, errorText ? errId : undefined)}
+        aria-invalid={errorText ? true : undefined}
         type="number"
         inputMode="decimal"
         value={mode === "a" ? aStr : kwStr}
@@ -156,7 +167,7 @@ export default function FieldKwAmp({
         onBlur={() => setFocused(false)}
         style={{
           background: "var(--glass-bg)",
-          border: `1px solid ${focused ? "var(--accent)" : "var(--glass-border)"}`,
+          border: `1px solid ${guardBorder(errorText, focused)}`,
           borderRadius: "var(--r-md)",
           color: "var(--fg)",
           fontFamily: "var(--font-mono)",
@@ -196,6 +207,7 @@ export default function FieldKwAmp({
           {hint}
         </div>
       )}
+      {errorText !== undefined && <FieldError id={errId} message={errorText} />}
     </div>
   );
 }
