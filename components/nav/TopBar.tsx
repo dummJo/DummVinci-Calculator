@@ -76,7 +76,9 @@ export default function TopBar() {
       }}
     >
       {/* Logo */}
-      <Link href="/" aria-label="PTTS Praxis" style={{ display: "flex", alignItems: "center", minHeight: 44, gap: 6, flexShrink: 0, textDecoration: "none" }}>
+      {/* No aria-label: the accessible name comes from the visible wordmark
+          (PTTS Praxis Suite) so it satisfies WCAG 2.5.3 Label in Name. */}
+      <Link href="/" style={{ display: "flex", alignItems: "center", minHeight: 44, gap: 6, flexShrink: 0, textDecoration: "none" }}>
         <div style={{
           height: 32,
           width: 32,
