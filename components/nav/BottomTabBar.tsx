@@ -9,6 +9,7 @@ import {
   Bolt, Box, GitFork, Gamepad2, Cpu, ClipboardList
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { showModalOnce } from "@/lib/modal";
 import { clsx } from "clsx";
 
 function getNavLabel(key: string, t: { nav: Record<string, string> }): string {
@@ -47,9 +48,6 @@ export default function BottomTabBar() {
   const closeChangelog = () => {
     changelog.current?.close();
     setShowChangelog(false);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("dummvinci_v3_0_1_seen", "true");
-    }
     moreButton.current?.focus();
   };
   const moreButton = useRef<HTMLButtonElement>(null);
@@ -102,7 +100,7 @@ export default function BottomTabBar() {
   // Esc to close changelog modal or More overlay — keyboard-accessible dismiss.
   useEffect(() => {
     if (!showChangelog && !showMore) return;
-    if (showChangelog) changelog.current?.showModal();
+    if (showChangelog) showModalOnce(changelog.current);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && showMore) {
         setShowMore(false);
@@ -233,6 +231,9 @@ export default function BottomTabBar() {
           transform: translateY(-3px) scale(1.01);
           box-shadow: 0 12px 24px rgba(0,0,0,0.2);
           border-color: rgba(var(--accent-rgb), 0.5) !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hover-lift:hover { transform: none; }
         }
         .modal-overlay[open] {
           position: fixed;
@@ -404,7 +405,7 @@ export default function BottomTabBar() {
           border: 1px solid var(--popout-border);
           color: var(--popout-muted);
           cursor: pointer;
-          width: 32px; height: 32px;
+          width: 44px; height: 44px;
           border-radius: 50%;
           display: inline-flex;
           align-items: center;
@@ -486,13 +487,6 @@ export default function BottomTabBar() {
                   <div className="cl-feature-desc">{t.changelog.crimsonPaletteDesc}</div>
                 </div>
               </div>
-              <div className="cl-feature-row">
-                <span className="cl-feature-dot" />
-                <div>
-                  <div className="cl-feature-title">{t.changelog.consultantI18nTitle}</div>
-                  <div className="cl-feature-desc">{t.changelog.consultantI18nDesc}</div>
-                </div>
-              </div>
             </div>
 
             {/* Previous releases */}
@@ -514,7 +508,6 @@ export default function BottomTabBar() {
             <div style={{
               marginTop: 18,
               textAlign: "center",
-              opacity: 0.55,
               fontSize: 9,
               fontFamily: "var(--font-mono)",
               color: "var(--popout-muted)",
@@ -597,7 +590,7 @@ export default function BottomTabBar() {
         >
           <History size={18} style={{ color: "var(--popout-muted)" }} />
           <div style={{ flex: 1, textAlign: "left" }}>
-            <div style={{ fontSize: 11, fontWeight: 800, fontFamily: "var(--font-heading)", color: "var(--popout-muted)" }}>{t.nav.changelog}</div>
+            <div style={{ fontSize: 11, fontWeight: 800, fontFamily: "var(--font-heading)", color: "var(--popout-fg)" }}>{t.nav.changelog}</div>
             <div style={{ fontSize: 9, opacity: 0.85, color: "var(--popout-fg)" }}>{t.changelog.stableVersion}</div>
           </div>
         </button>

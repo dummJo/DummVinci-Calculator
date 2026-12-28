@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useSyncExternalStore } from "react";
 
+import { readLocal, writeLocal } from "./safe-storage";
+
 export type Lang = "en" | "id";
 
 // ─── Translations ─────────────────────────────────────────────────────────────
@@ -625,8 +627,6 @@ export const T = {
       skfMicrologDesc: ": Step-by-step ABB drive commissioning cards — ACQ580 multipump, timer, analog scaling & ACS880 N5050 crane program.",
       crimsonPaletteTitle: "Game Lounge",
       crimsonPaletteDesc: ": Break Room now has 5 immersive fullscreen games — 2048, Tetris, Snake, Minesweeper, Solitaire.",
-      consultantI18nTitle: "Page Transition FX",
-      consultantI18nDesc: ": Iconic character-swarm animation on every page navigation.",
       previousReleases: "PREVIOUS RELEASES (V3.0 / V2.7)",
       v24Desc: "V3.0 — PTTS Praxis rebranding, new brand identity, enhanced UI/UX.",
       v23Desc: "V2.7 — SKF Microlog Learn, panel layout estimator, consultant-grade i18n.",
@@ -1256,8 +1256,6 @@ export const T = {
       skfMicrologDesc: ": Panduan commissioning drive ABB langkah demi langkah — ACQ580 multipump, timer, analog scaling & program crane ACS880 N5050.",
       crimsonPaletteTitle: "Game Lounge",
       crimsonPaletteDesc: ": Break Room kini hadir dengan 5 game fullscreen imersif — 2048, Tetris, Snake, Minesweeper, Solitaire.",
-      consultantI18nTitle: "Efek Transisi Halaman",
-      consultantI18nDesc: ": Animasi karakter ikonik pada setiap navigasi halaman.",
       previousReleases: "RILIS SEBELUMNYA (V3.0 / V2.7)",
       v24Desc: "V3.0 — Rebranding PTTS Praxis, identitas merek baru, peningkatan UI/UX.",
       v23Desc: "V2.7 — SKF Microlog Learn, estimator tata letak panel, i18n standar konsultan.",
@@ -1306,7 +1304,7 @@ function subscribeLang(onChange: () => void) {
   };
 }
 function getLangSnapshot(): Lang {
-  const saved = localStorage.getItem("lang");
+  const saved = readLocal("lang");
   return saved === "en" || saved === "id" ? saved : "id";
 }
 function getLangServerSnapshot(): Lang {
@@ -1322,7 +1320,7 @@ export function useLang() {
   }, [lang]);
 
   function setLang(l: Lang) {
-    localStorage.setItem("lang", l);
+    writeLocal("lang", l);
     window.dispatchEvent(new CustomEvent<Lang>("lang-change", { detail: l }));
   }
 
