@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useSyncExternalStore } from "react";
 
+import { readLocal, writeLocal } from "./safe-storage";
+
 export type Lang = "en" | "id";
 
 // ─── Translations ─────────────────────────────────────────────────────────────
@@ -249,6 +251,11 @@ export const T = {
       altitudeHint: "ABB derate: 1%/100m above 1000m",
       envIp: "Environmental (IP)",
       btnCalc: "Size Drive",
+      errKw: "Enter a motor power greater than 0 kW.",
+      errAmps: "Enter a motor current greater than 0 A.",
+      errRange: (min: number, max: number, unit: string) => `Enter a value from ${min} to ${max} ${unit}.`,
+      errOption: "Choose one of the listed options.",
+      promptFix: "Fix the highlighted input to see a recommendation.",
       motorPower: "Motor Power", motorPowerHint: "Nameplate kW of driven motor",
       lineVoltage: "Line Voltage", app: "Application",
       appPump: "Pump", appFan: "Fan / Blower", appCrane: "Crane / Hoist",
@@ -413,6 +420,12 @@ export const T = {
       fault: "Fault Level (kA)",
       driveVariant: "Drive Construction Type",
       btnCalc: "Generate Feeder Strategy",
+      errKw: "Enter a motor power greater than 0 kW.",
+      errFla: "Leave empty or enter a current greater than 0 A.",
+      errPositive: (unit: string) => `Enter a value greater than 0 ${unit}.`,
+      errRequired: "Enter the ambient temperature.",
+      errOption: "Choose one of the listed options.",
+      promptFix: "Fix the highlighted input to see a recommendation.",
       resTitle: "Unified Motor Starter Strategy",
       resVsd: "VSD (Drive) Recommendation",
       resCable: "Cable Specification",
@@ -625,8 +638,6 @@ export const T = {
       skfMicrologDesc: ": Step-by-step ABB drive commissioning cards — ACQ580 multipump, timer, analog scaling & ACS880 N5050 crane program.",
       crimsonPaletteTitle: "Game Lounge",
       crimsonPaletteDesc: ": Break Room now has 5 immersive fullscreen games — 2048, Tetris, Snake, Minesweeper, Solitaire.",
-      consultantI18nTitle: "Page Transition FX",
-      consultantI18nDesc: ": Iconic character-swarm animation on every page navigation.",
       previousReleases: "PREVIOUS RELEASES (V3.0 / V2.7)",
       v24Desc: "V3.0 — PTTS Praxis rebranding, new brand identity, enhanced UI/UX.",
       v23Desc: "V2.7 — SKF Microlog Learn, panel layout estimator, consultant-grade i18n.",
@@ -879,6 +890,11 @@ export const T = {
       altitudeHint: "Derating ABB: 1%/100m di atas 1000m",
       envIp: "Kelas Proteksi (IP)",
       btnCalc: "Tentukan Drive VSD",
+      errKw: "Masukkan daya motor lebih dari 0 kW.",
+      errAmps: "Masukkan arus motor lebih dari 0 A.",
+      errRange: (min: number, max: number, unit: string) => `Masukkan nilai ${min}–${max} ${unit}.`,
+      errOption: "Pilih salah satu opsi yang tersedia.",
+      promptFix: "Perbaiki isian yang ditandai untuk melihat rekomendasi.",
       motorPower: "Daya Motor", motorPowerHint: "Kapasitas daya nominal kW sesuai plat nama motor",
       lineVoltage: "Tegangan Sistem", app: "Jenis Aplikasi",
       appPump: "Pompa Sentrifugal", appFan: "Kipas / Blower", appCrane: "Crane / Hoist (Tugas Berat)",
@@ -1044,6 +1060,12 @@ export const T = {
       fault: "Kapasitas Hubung Singkat (kA)",
       driveVariant: "Tipe Konstruksi Fisik VSD",
       btnCalc: "Buat Strategi Feeder Motor",
+      errKw: "Masukkan daya motor lebih dari 0 kW.",
+      errFla: "Kosongkan, atau isi arus lebih dari 0 A.",
+      errPositive: (unit: string) => `Masukkan nilai lebih dari 0 ${unit}.`,
+      errRequired: "Masukkan suhu sekitar.",
+      errOption: "Pilih salah satu opsi yang tersedia.",
+      promptFix: "Perbaiki isian yang ditandai untuk melihat rekomendasi.",
       resTitle: "Rancangan Terpadu Motor Starter",
       resVsd: "Rekomendasi Unit VSD",
       resCable: "Spesifikasi Penampang Kabel",
@@ -1256,8 +1278,6 @@ export const T = {
       skfMicrologDesc: ": Panduan commissioning drive ABB langkah demi langkah — ACQ580 multipump, timer, analog scaling & program crane ACS880 N5050.",
       crimsonPaletteTitle: "Game Lounge",
       crimsonPaletteDesc: ": Break Room kini hadir dengan 5 game fullscreen imersif — 2048, Tetris, Snake, Minesweeper, Solitaire.",
-      consultantI18nTitle: "Efek Transisi Halaman",
-      consultantI18nDesc: ": Animasi karakter ikonik pada setiap navigasi halaman.",
       previousReleases: "RILIS SEBELUMNYA (V3.0 / V2.7)",
       v24Desc: "V3.0 — Rebranding PTTS Praxis, identitas merek baru, peningkatan UI/UX.",
       v23Desc: "V2.7 — SKF Microlog Learn, estimator tata letak panel, i18n standar konsultan.",
@@ -1306,7 +1326,7 @@ function subscribeLang(onChange: () => void) {
   };
 }
 function getLangSnapshot(): Lang {
-  const saved = localStorage.getItem("lang");
+  const saved = readLocal("lang");
   return saved === "en" || saved === "id" ? saved : "id";
 }
 function getLangServerSnapshot(): Lang {
@@ -1322,7 +1342,7 @@ export function useLang() {
   }, [lang]);
 
   function setLang(l: Lang) {
-    localStorage.setItem("lang", l);
+    writeLocal("lang", l);
     window.dispatchEvent(new CustomEvent<Lang>("lang-change", { detail: l }));
   }
 

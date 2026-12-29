@@ -1,5 +1,6 @@
 "use client";
 import { useId, useState } from "react";
+import FieldError, { describedBy, guardBorder } from "./FieldError";
 
 interface Props {
   label: string;
@@ -11,12 +12,15 @@ interface Props {
   step?: number;
   hint?: string;
   required?: boolean;
+  /** Guarded field: string = invalid (message), null = valid, undefined = not guarded. */
+  error?: string | null;
 }
 
-export default function FieldNumber({ label, unit, value, onChange, min, max, step, hint, required }: Props) {
+export default function FieldNumber({ label, unit, value, onChange, min, max, step, hint, required, error }: Props) {
   const [focused, setFocused] = useState(false);
   const inputId = useId();
   const hintId = useId();
+  const errId = useId();
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -47,7 +51,8 @@ export default function FieldNumber({ label, unit, value, onChange, min, max, st
       </label>
       <input
         id={inputId}
-        aria-describedby={hint ? hintId : undefined}
+        aria-describedby={describedBy(hint ? hintId : undefined, error ? errId : undefined)}
+        aria-invalid={error ? true : undefined}
         type="number"
         inputMode="decimal"
         value={value}
@@ -59,7 +64,7 @@ export default function FieldNumber({ label, unit, value, onChange, min, max, st
         onBlur={() => setFocused(false)}
         style={{
           background: "var(--glass-bg)",
-          border: `1px solid ${focused ? "var(--accent)" : "var(--glass-border)"}`,
+          border: `1px solid ${guardBorder(error, focused)}`,
           borderRadius: "var(--r-md)",
           color: "var(--fg)",
           fontFamily: "var(--font-mono)",
@@ -84,6 +89,7 @@ export default function FieldNumber({ label, unit, value, onChange, min, max, st
           {hint}
         </div>
       )}
+      {error !== undefined && <FieldError id={errId} message={error} />}
     </div>
   );
 }

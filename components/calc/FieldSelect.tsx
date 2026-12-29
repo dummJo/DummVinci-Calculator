@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
+import FieldError, { describedBy, guardBorder } from "./FieldError";
 
 interface Option { value: string; label: string }
 
@@ -10,12 +11,15 @@ interface Props {
   options: Option[];
   hint?: string;
   required?: boolean;
+  /** Guarded field: string = invalid (message), null = valid, undefined = not guarded. */
+  error?: string | null;
 }
 
-export default function FieldSelect({ label, value, onChange, options, hint, required }: Props) {
+export default function FieldSelect({ label, value, onChange, options, hint, required, error }: Props) {
   const [focused, setFocused] = useState(false);
   const selectId = useId();
   const hintId = useId();
+  const errId = useId();
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -36,7 +40,8 @@ export default function FieldSelect({ label, value, onChange, options, hint, req
       <div style={{ position: "relative" }}>
         <select
           id={selectId}
-          aria-describedby={hint ? hintId : undefined}
+          aria-describedby={describedBy(hint ? hintId : undefined, error ? errId : undefined)}
+          aria-invalid={error ? true : undefined}
           value={value}
           onChange={e => onChange(e.target.value)}
           onFocus={() => setFocused(true)}
@@ -44,7 +49,7 @@ export default function FieldSelect({ label, value, onChange, options, hint, req
           style={{
             appearance: "none",
             background: focused ? "rgba(255,255,255,0.05)" : "var(--bg-raised)",
-            border: `1px solid ${focused ? "var(--accent)" : "var(--glass-border)"}`,
+            border: `1px solid ${guardBorder(error, focused)}`,
             borderRadius: "var(--r-md)",
             color: "var(--fg)",
             fontFamily: "var(--font-mono)",
@@ -86,6 +91,7 @@ export default function FieldSelect({ label, value, onChange, options, hint, req
           {hint}
         </div>
       )}
+      {error !== undefined && <FieldError id={errId} message={error} />}
     </div>
   );
 }

@@ -2,12 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import CursorGlow from "@/components/CursorGlow";
-import DaVinciAscii from "@/components/DaVinciAscii";
 import BottomTabBar from "@/components/nav/BottomTabBar";
 import TopBar from "@/components/nav/TopBar";
-import SplashScreen from "@/components/SplashScreen";
-import PageTransition from "@/components/PageTransition";
 import PullToRefresh from "@/components/PullToRefresh";
 import SharedWatermark from "@/components/share/SharedWatermark";
 import FeedbackButton from "@/components/FeedbackButton";
@@ -135,15 +131,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function(){});
           }
         `}</Script>
-        <SplashScreen />
-        <PageTransition />
         <PullToRefresh />
 
-        <CursorGlow />
-        <DaVinciAscii />
         <a href="#app-root" className="skip-link">Skip to content</a>
         <TopBar />
-        <div id="app-root" style={{
+        <div id="app-root" tabIndex={-1} style={{
           paddingBottom: "calc(96px + env(safe-area-inset-bottom, 0px))",
           minHeight: "100vh"
         }}>

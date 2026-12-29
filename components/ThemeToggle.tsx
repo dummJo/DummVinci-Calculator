@@ -3,6 +3,8 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { flushSync } from "react-dom";
 import { Sun, Moon } from "lucide-react";
 
+import { readLocal, writeLocal } from "@/lib/safe-storage";
+
 type VT = { ready: Promise<void> };
 type DocWithVT = Document & { startViewTransition?: (cb: () => void) => VT };
 
@@ -13,7 +15,8 @@ export default function ThemeToggle() {
   const btnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("theme") as "dark" | "light" | null;
+    const stored = readLocal("theme");
+    const saved = stored === "dark" || stored === "light" ? stored : null;
     const osDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
     const initial = saved || (osDark ? "dark" : "light");
     document.documentElement.setAttribute("data-theme", initial);
@@ -74,7 +77,7 @@ export default function ThemeToggle() {
       flushSync(() => {
         setTheme(next);
         document.documentElement.setAttribute("data-theme", next);
-        localStorage.setItem("theme", next);
+        writeLocal("theme", next);
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", next === "dark" ? "#141413" : "#F5E6DF");
       });

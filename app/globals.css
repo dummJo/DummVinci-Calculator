@@ -160,6 +160,9 @@
   --popout-fg: #1C1512;
   --popout-border: rgba(0, 0, 0, 0.1);
   --popout-muted: #8B3A1A;
+
+  /* Input error text. #8B1A1A on the light surfaces: 6.17:1 (worst, --bg-deep) to 7.64:1 */
+  --error: #8B1A1A;
 }
 
 [data-theme="dark"] {
@@ -211,6 +214,9 @@
   --popout-fg: #faf9f5;
   --popout-border: rgba(250, 249, 245, 0.08);
   --popout-muted: #d97757;
+
+  /* Input error text. #FF8A80 on the dark surfaces: 6.21:1 (worst, --bg-accent) to 8.57:1 */
+  --error: #FF8A80;
 }
 
 * {
@@ -271,72 +277,6 @@ body {
   border-radius: 2px;
 }
 
-/* ─── Da Vinci ASCII atmosphere (static, GPU-composited) ─── */
-.dv-ascii {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  overflow: hidden;
-  font-family: var(--font-mono), 'JetBrains Mono', monospace;
-  font-size: 11px;
-  line-height: 1.15;
-  letter-spacing: 0.04em;
-  color: var(--canvas-accent);
-  white-space: pre;
-  opacity: 0.18;
-  mix-blend-mode: multiply;
-  will-change: opacity, transform;
-  user-select: none;
-}
-
-/* Dark mode overrides for background art */
-[data-theme="dark"] .dv-ascii {
-  color: var(--accent);
-  opacity: 0.055;
-  mix-blend-mode: screen;
-}
-
-.dv-ascii pre {
-  margin: 0;
-  padding: 24px 32px;
-  animation: dvBreath 9s ease-in-out infinite;
-}
-
-.dv-ascii--drift pre {
-  animation: dvDrift 32s ease-in-out infinite;
-}
-
-@keyframes dvBreath {
-
-  0%,
-  100% {
-    opacity: 0.9;
-  }
-
-  50% {
-    opacity: 1.15;
-  }
-}
-
-@keyframes dvDrift {
-
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-
-  50% {
-    transform: translate3d(-8px, -4px, 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dv-ascii pre {
-    animation: none;
-  }
-}
-
 /* ─── Focus ring & interactive affordances ─── */
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -379,6 +319,19 @@ textarea:disabled,
 .skip-link:focus-visible {
   top: 12px;
   color: var(--bg);
+}
+
+.praxis-site-header :is(a, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.praxis-site-header :is(a, button):hover { text-decoration: underline !important; }
+
+/* Footer quote fades in once chosen on the client; no fade for reduced motion. */
+.praxis-footer-quote { transition: opacity 0.4s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .praxis-footer-quote { transition: none; }
 }
 
 /* ─── Links ─── */
@@ -793,13 +746,6 @@ a:hover {
   }
 }
 
-/* ─── DaVinci ASCII: hide on mobile — preserves perf + avoids overlap ─── */
-@media (max-width: 640px) {
-  .dv-ascii {
-    display: none;
-  }
-}
-
 /* ─── Tag pill ─── */
 .tag {
   font-family: var(--font-mono), monospace;
@@ -906,9 +852,7 @@ input[type="number"] {
     scroll-behavior: auto !important;
   }
 
-  .spec-marquee,
-  .dv-ascii pre,
-  .dv-ascii--drift pre {
+  .spec-marquee {
     animation: none !important;
   }
 

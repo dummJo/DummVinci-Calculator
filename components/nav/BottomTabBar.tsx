@@ -9,6 +9,7 @@ import {
   Bolt, Box, GitFork, Gamepad2, Cpu, ClipboardList
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { showModalOnce } from "@/lib/modal";
 import { clsx } from "clsx";
 
 function getNavLabel(key: string, t: { nav: Record<string, string> }): string {
@@ -44,24 +45,14 @@ export default function BottomTabBar() {
   const [showMore, setShowMore] = useState(false);
   const [showChangelog, setShowChangelog] = useState(false);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const seen = localStorage.getItem("dummvinci_v3_0_1_seen");
-      if (!seen) {
-        // slight delay for dramatic effect
-        const tid = setTimeout(() => setShowChangelog(true), 800);
-        return () => clearTimeout(tid);
-      }
-    }
-  }, []);
-
   const closeChangelog = () => {
+    changelog.current?.close();
     setShowChangelog(false);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("dummvinci_v3_0_1_seen", "true");
-    }
+    moreButton.current?.focus();
   };
-  const navRef = useRef<HTMLDivElement>(null);
+  const moreButton = useRef<HTMLButtonElement>(null);
+  const morePanel = useRef<HTMLDivElement>(null);
+  const changelog = useRef<HTMLDialogElement>(null);
 
   const MAIN_TABS = [
     { href: "/",            key: "home",    Icon: Home      },
@@ -91,7 +82,8 @@ export default function BottomTabBar() {
   ];
 
   const allTabs = [...MAIN_TABS, ...UTILITY_TABS];
-  const activeIndex = allTabs.findIndex(tab => tab.href === "/" ? path === "/" : path.startsWith(tab.href));
+  const isCurrent = (href: string) => path === href || (href !== "/" && path.startsWith(`${href}/`));
+  const activeIndex = allTabs.findIndex(tab => isCurrent(tab.href));
   const isUtilityActive = activeIndex >= MAIN_TABS.length;
   
   useEffect(() => {
@@ -99,6 +91,7 @@ export default function BottomTabBar() {
       setShowMore(false);
     };
     if (showMore) {
+      morePanel.current?.querySelector("a")?.focus({ preventScroll: true });
       window.addEventListener("click", handleClose);
     }
     return () => window.removeEventListener("click", handleClose);
@@ -107,65 +100,16 @@ export default function BottomTabBar() {
   // Esc to close changelog modal or More overlay — keyboard-accessible dismiss.
   useEffect(() => {
     if (!showChangelog && !showMore) return;
+    if (showChangelog) showModalOnce(changelog.current);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (showChangelog) closeChangelog();
-      else if (showMore) setShowMore(false);
+      if (e.key === "Escape" && showMore) {
+        setShowMore(false);
+        moreButton.current?.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [showChangelog, showMore]);
-
-  // Auto-hide on scroll-down, reveal on scroll-up. Tuned for 120 Hz devices:
-  //   • rAF-coalesced reads, scroll listener is passive
-  //   • cheap 2 px ignore-noise filter + an opposing-direction accumulator
-  //     (need ~10 px of scroll the other way before flipping) so micro-jitter
-  //     while reading doesn't flap the bar
-  //   • transform animation only (compositor path); will-change + translate3d
-  //     keep the nav on its own GPU layer for sub-frame slides
-  //   • prefers-reduced-motion skips the transition globally via the CSS rule
-  const [hiddenByScroll, setHiddenByScroll] = useState(false);
-  useEffect(() => {
-    let lastY = window.scrollY;
-    let accum = 0;      // signed accumulator of scroll deltas since last flip
-    let hidden = false; // mirrors the React state to keep the rAF body sync-free
-    let raf = 0;
-    const FLIP_THRESHOLD = 10;   // px of consistent opposite-direction scroll to flip
-    const JITTER = 2;            // px below which a delta is ignored entirely
-    const REVEAL_TOP = 80;       // always show within this many px of the top
-
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const y = window.scrollY;
-        const delta = y - lastY;
-        lastY = y;
-        if (y < REVEAL_TOP) {
-          accum = 0;
-          if (hidden) { hidden = false; setHiddenByScroll(false); }
-          return;
-        }
-        if (Math.abs(delta) < JITTER) return;
-        // Reset accumulator on direction change so the user gets crisp
-        // intent-based flips, not lag from accumulated history.
-        if (Math.sign(delta) !== Math.sign(accum)) accum = 0;
-        accum += delta;
-        if (!hidden && accum > FLIP_THRESHOLD) {
-          hidden = true;  accum = 0; setHiddenByScroll(true);
-        } else if (hidden && accum < -FLIP_THRESHOLD) {
-          hidden = false; accum = 0; setHiddenByScroll(false);
-        }
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-  // Keep the bar visible while a modal/overlay is open so the user can dismiss it.
-  const isHidden = hiddenByScroll && !showMore && !showChangelog;
 
   return (
     <>
@@ -178,11 +122,8 @@ export default function BottomTabBar() {
           height: 100%;
         }
         .telegram-glass {
-          background: var(--tabbar-bg);
-          backdrop-filter: blur(24px) saturate(180%);
-          -webkit-backdrop-filter: blur(24px) saturate(180%);
-          border: 1px solid var(--glass-border);
-          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+          background: var(--bg);
+          border: 1px solid var(--border);
           transform: translateZ(0); /* Force hardware layer */
         }
         .tab-item {
@@ -230,14 +171,12 @@ export default function BottomTabBar() {
         
         .tab-active .active-icon {
           color: var(--accent) !important;
-          animation: liquidPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-          will-change: transform, filter, opacity;
         }
         .tab-label {
           font-family: var(--font-body), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
           font-size: 10px;
           margin-top: 4px;
-          opacity: 0.7;
+          opacity: 1;
           transition: transform 0.4s cubic-bezier(0.1, 0.7, 0.1, 1), opacity 0.4s ease, color 0.4s ease, filter 0.4s ease;
           pointer-events: none;
           color: var(--fg);
@@ -249,28 +188,27 @@ export default function BottomTabBar() {
           color: var(--accent);
           font-weight: 700;
           letter-spacing: 0.02em;
-          filter: drop-shadow(0 2px 4px rgba(var(--accent-rgb), 0.3));
-          transform: translateY(-2px);
+          text-decoration: underline;
+          text-underline-offset: 0.25em;
         }
         .more-overlay {
           position: fixed;
-          bottom: 104px;
+          bottom: calc(78px + env(safe-area-inset-bottom, 0px));
           left: 12px;
           right: 12px;
           max-width: 434px;
           margin: 0 auto;
           background: var(--popout-bg);
-          backdrop-filter: blur(40px) saturate(180%);
-          -webkit-backdrop-filter: blur(40px) saturate(180%);
           border: 1px solid var(--popout-border);
-          border-radius: 28px;
-          padding: 20px;
+          border-radius: 12px;
+          padding: 12px;
           z-index: 180;
           display: grid;
           grid-template-columns: repeat(3, 1fr);
-          gap: 16px;
+          gap: 8px;
+          max-height: min(70dvh, 34rem);
+          overflow-y: auto;
           box-shadow: 0 24px 64px rgba(0,0,0,0.30);
-          transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
           transform-origin: bottom center;
         }
         .more-item {
@@ -278,8 +216,14 @@ export default function BottomTabBar() {
         }
         .more-item:hover {
           background: var(--accent-pill-bg) !important;
-          transform: translateY(-2px);
         }
+        .telegram-glass :is(a, button):focus-visible,
+        .more-overlay :is(a, button):focus-visible {
+          outline: 2px solid var(--accent);
+          outline-offset: -3px;
+        }
+        .telegram-glass .tab-item:hover,
+        .telegram-glass .tab-item:active { background: var(--bg-raised) !important; }
         .hover-lift {
           transition: all 0.2s ease;
         }
@@ -288,9 +232,18 @@ export default function BottomTabBar() {
           box-shadow: 0 12px 24px rgba(0,0,0,0.2);
           border-color: rgba(var(--accent-rgb), 0.5) !important;
         }
-        .modal-overlay {
+        @media (prefers-reduced-motion: reduce) {
+          .hover-lift:hover { transform: none; }
+        }
+        .modal-overlay[open] {
           position: fixed;
           inset: 0;
+          margin: 0;
+          width: 100%;
+          height: 100%;
+          max-width: none;
+          max-height: none;
+          border: 0;
           z-index: 200;
           display: flex;
           align-items: center;
@@ -452,7 +405,7 @@ export default function BottomTabBar() {
           border: 1px solid var(--popout-border);
           color: var(--popout-muted);
           cursor: pointer;
-          width: 32px; height: 32px;
+          width: 44px; height: 44px;
           border-radius: 50%;
           display: inline-flex;
           align-items: center;
@@ -478,11 +431,11 @@ export default function BottomTabBar() {
 
       {/* CHANGELOG MODAL */}
       {showChangelog && (
-        <div
+        <dialog
+          ref={changelog}
           className="modal-overlay"
           onClick={closeChangelog}
-          role="dialog"
-          aria-modal="true"
+          onCancel={(event) => { event.preventDefault(); closeChangelog(); }}
           aria-labelledby="changelog-title"
         >
           <div className="changelog-card" onClick={e => e.stopPropagation()}>
@@ -534,13 +487,6 @@ export default function BottomTabBar() {
                   <div className="cl-feature-desc">{t.changelog.crimsonPaletteDesc}</div>
                 </div>
               </div>
-              <div className="cl-feature-row">
-                <span className="cl-feature-dot" />
-                <div>
-                  <div className="cl-feature-title">{t.changelog.consultantI18nTitle}</div>
-                  <div className="cl-feature-desc">{t.changelog.consultantI18nDesc}</div>
-                </div>
-              </div>
             </div>
 
             {/* Previous releases */}
@@ -562,7 +508,6 @@ export default function BottomTabBar() {
             <div style={{
               marginTop: 18,
               textAlign: "center",
-              opacity: 0.55,
               fontSize: 9,
               fontFamily: "var(--font-mono)",
               color: "var(--popout-muted)",
@@ -572,7 +517,7 @@ export default function BottomTabBar() {
               {t.changelog.byDummVinci}
             </div>
           </div>
-        </div>
+        </dialog>
       )}
 
       {/* BACKDROP FOR CLICK-OUTSIDE */}
@@ -585,6 +530,8 @@ export default function BottomTabBar() {
 
       {/* MORE OVERLAY */}
       <div 
+        id="praxis-more-tools"
+        ref={morePanel}
         className="more-overlay"
         aria-hidden={!showMore}
         inert={!showMore}
@@ -604,7 +551,7 @@ export default function BottomTabBar() {
           marginBottom: 12 
         }}>
           {UTILITY_TABS.map(tab => {
-            const active = path.startsWith(tab.href);
+            const active = isCurrent(tab.href);
             return (
               <Link key={tab.href} href={tab.href} aria-current={active ? "page" : undefined} className={clsx("more-item", active && "tab-active")} onClick={() => setShowMore(false)}
                 style={{ 
@@ -643,53 +590,40 @@ export default function BottomTabBar() {
         >
           <History size={18} style={{ color: "var(--popout-muted)" }} />
           <div style={{ flex: 1, textAlign: "left" }}>
-            <div style={{ fontSize: 11, fontWeight: 800, fontFamily: "var(--font-heading)", color: "var(--popout-muted)" }}>{t.nav.changelog}</div>
+            <div style={{ fontSize: 11, fontWeight: 800, fontFamily: "var(--font-heading)", color: "var(--popout-fg)" }}>{t.nav.changelog}</div>
             <div style={{ fontSize: 9, opacity: 0.85, color: "var(--popout-fg)" }}>{t.changelog.stableVersion}</div>
           </div>
         </button>
       </div>
 
       <nav
-        ref={navRef}
         aria-label="Main navigation"
-        aria-hidden={isHidden}
-        inert={isHidden}
         className="telegram-glass"
         style={{
           position: "fixed",
-          bottom: "calc(20px + env(safe-area-inset-bottom, 0px))",
+          bottom: "calc(8px + env(safe-area-inset-bottom, 0px))",
           left: 12,
           right: 12,
           maxWidth: 450,
           margin: "0 auto",
-          height: 72,
-          borderRadius: 36,
-          // 3d-translate keeps the nav on its own GPU layer (sub-frame smooth
-          // on 90/120 Hz panels). Apple-style spring-y easing — fast take-off,
-          // soft landing — keeps the slide feeling natural rather than linear.
-          transform: isHidden
-            ? "translate3d(0, calc(100% + 32px + env(safe-area-inset-bottom, 0px)), 0)"
-            : "translate3d(0, 0, 0)",
-          transition: "transform 0.22s cubic-bezier(0.32, 0.72, 0, 1)",
-          willChange: "transform",
-          backfaceVisibility: "hidden",
-          pointerEvents: isHidden ? "none" : "auto",
+          height: 62,
+          borderRadius: 12,
           zIndex: 100,
           padding: "0 10px",
         }}
       >
         <div className="telegram-container">
           {MAIN_TABS.map((tab) => {
-            const active = tab.href === "/" ? path === "/" : path.startsWith(tab.href);
+            const active = isCurrent(tab.href);
             return (
               <Link key={tab.href} href={tab.href} aria-current={active ? "page" : undefined} className={clsx("tab-item", active && "tab-active")} onClick={() => setShowMore(false)}>
-                <tab.Icon size={24} strokeWidth={2.4} className={active ? "active-icon" : "inactive-icon"} />
+                <tab.Icon aria-hidden="true" size={18} strokeWidth={2} className={active ? "active-icon" : "inactive-icon"} />
                 <span className="tab-label">{getNavLabel(tab.key, t)}</span>
               </Link>
             );
           })}
-          <button type="button" aria-haspopup="true" aria-expanded={showMore} aria-label={showMore ? t.nav.close : t.nav.more} className={clsx("tab-item", (showMore || isUtilityActive) && "tab-active")} style={{ background: "none", border: "none", cursor: "pointer" }} onClick={(e) => { e.stopPropagation(); setShowMore(!showMore); }}>
-            {showMore ? <X size={24} strokeWidth={2.4} style={{ color: "var(--accent)" }} /> : <MoreHorizontal size={24} strokeWidth={2.4} className={(showMore || isUtilityActive) ? "active-icon" : "inactive-icon"} />}
+          <button ref={moreButton} type="button" aria-controls="praxis-more-tools" aria-expanded={showMore} aria-label={showMore ? t.nav.close : t.nav.more} className={clsx("tab-item", (showMore || isUtilityActive) && "tab-active")} style={{ background: "none", border: "none", cursor: "pointer" }} onClick={(e) => { e.stopPropagation(); setShowMore(!showMore); }}>
+            {showMore ? <X aria-hidden="true" size={18} style={{ color: "var(--accent)" }} /> : <MoreHorizontal aria-hidden="true" size={18} className={(showMore || isUtilityActive) ? "active-icon" : "inactive-icon"} />}
             <span className="tab-label">{showMore ? t.nav.close : t.nav.more}</span>
           </button>
         </div>
