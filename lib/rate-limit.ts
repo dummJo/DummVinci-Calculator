@@ -8,9 +8,11 @@
 // without changing callers.
 
 import { headers } from "next/headers";
+import { isIP } from "node:net";
 
 type Bucket = { tokens: number; lastRefill: number };
 const buckets = new Map<string, Bucket>();
+const MAX_BUCKETS = 10_000;
 
 let lastCleanup = Date.now();
 function maybeCleanup(windowMs: number) {
@@ -36,7 +38,17 @@ export type RateLimitResult = {
 export function checkRateLimit(key: string, max: number, windowMs: number): RateLimitResult {
   maybeCleanup(windowMs);
   const now = Date.now();
-  const b = buckets.get(key) ?? { tokens: max, lastRefill: now };
+  const existing = buckets.get(key);
+  // Bound retained state; never evict an active bucket just to admit a new client.
+  if (!existing && buckets.size >= MAX_BUCKETS) {
+    return {
+      allowed: false,
+      remaining: 0,
+      resetAt: now + windowMs,
+      retryAfterSec: Math.max(1, Math.ceil(windowMs / 1000)),
+    };
+  }
+  const b = existing ?? { tokens: max, lastRefill: now };
 
   // Continuous refill: tokens earned proportional to elapsed time.
   const elapsed = now - b.lastRefill;
@@ -76,7 +88,7 @@ export async function clientIp(): Promise<string> {
         || h.get("x-real-ip")?.trim()
         || "anon";
   if (ip.startsWith("::ffff:")) ip = ip.substring(7);
-  return ip || "anon";
+  return isIP(ip) ? ip : "anon";
 }
 
 /** Standard response headers to advertise rate limit state to clients. */
